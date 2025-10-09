@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useMemo } from "react";
@@ -13,22 +12,22 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Eye, MapPin } from "lucide-react";
+import { Eye, MapPin, Building, Calendar, Clock, Users, Bookmark } from "lucide-react";
 import { Camp, camps, districts } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
+import Image from "next/image";
 
-// Dynamically import the map component to prevent SSR issues with Leaflet
 const ArogyaMap = dynamic(() => import("@/components/map/arogya-map"), {
   ssr: false,
   loading: () => <Skeleton className="h-[400px] w-full rounded-lg" />,
 });
 
 const statusColors = {
-  completed: "bg-red-500",
-  ongoing: "bg-blue-500",
-  upcoming: "bg-green-500",
+  completed: "red",
+  ongoing: "blue",
+  upcoming: "green",
 };
 
 export default function MapPage() {
@@ -110,15 +109,15 @@ export default function MapPage() {
                 <h3 className="font-semibold mb-2">Map Legend</h3>
                 <div className="flex flex-col space-y-2 text-sm text-muted-foreground">
                     <div className="flex items-center gap-2">
-                        <span className={`h-3 w-3 rounded-full ${statusColors.upcoming}`}></span>
+                        <span className={`h-3 w-3 rounded-full bg-green-500`}></span>
                         <span>Upcoming Camps</span>
                     </div>
                     <div className="flex items-center gap-2">
-                        <span className={`h-3 w-3 rounded-full ${statusColors.ongoing}`}></span>
+                        <span className={`h-3 w-3 rounded-full bg-blue-500`}></span>
                         <span>Ongoing Camps</span>
                     </div>
                      <div className="flex items-center gap-2">
-                        <span className={`h-3 w-3 rounded-full ${statusColors.completed}`}></span>
+                        <span className={`h-3 w-3 rounded-full bg-red-500`}></span>
                         <span>Completed Camps</span>
                     </div>
                 </div>
@@ -127,34 +126,57 @@ export default function MapPage() {
         </Card>
         
         <div>
-            <h2 className="text-xl font-semibold text-gray-800 mb-4">Filtered Camps</h2>
-            <div className="space-y-4">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-4 font-headline">Filtered Camps</h2>
+            <div className="space-y-6">
                 {filteredCamps.map(camp => (
-                    <Card key={camp.id} className="p-4">
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-                            <div className="md:col-span-2">
-                                <h3 className="font-bold text-lg">{camp.name}</h3>
-                                <p className="text-sm text-muted-foreground">{camp.organization}</p>
-                                <p className="text-sm text-muted-foreground flex items-center mt-1">
-                                    <MapPin className="h-4 w-4 mr-1.5 flex-shrink-0" />
-                                    {camp.mandal}, {camp.district}
-                                </p>
+                    <Card key={camp.id} className="overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
+                        <div className="relative">
+                            <Image
+                                src={`https://picsum.photos/seed/${camp.id}/600/400`}
+                                alt={`Image for ${camp.name}`}
+                                width={600}
+                                height={400}
+                                className="w-full h-48 object-cover"
+                                data-ai-hint={
+                                  camp.services.includes("Dental Scaling")
+                                    ? "dental checkup"
+                                    : camp.services.includes("Vision Test")
+                                    ? "eye screening"
+                                    : "medical screening"
+                                }
+                            />
+                            <Badge
+                                className={cn("absolute top-3 right-3 capitalize text-sm h-7", {
+                                "bg-green-100 text-green-800 border-green-200": camp.status === "upcoming",
+                                "bg-blue-100 text-blue-800 border-blue-200": camp.status === "ongoing",
+                                "bg-red-100 text-red-800 border-red-200": camp.status === "completed",
+                                })}
+                            >
+                                {camp.status}
+                            </Badge>
+                        </div>
+                        <div className="p-4">
+                            <h3 className="text-lg font-bold mb-2">{camp.name}</h3>
+                            <div className="space-y-2 text-sm text-muted-foreground">
+                                <p className="flex items-center gap-2"><Building className="w-4 h-4 text-green-600" /> {camp.organization}</p>
+                                <p className="flex items-center gap-2"><MapPin className="w-4 h-4 text-green-600" /> {camp.mandal}, {camp.district}</p>
+                                <p className="flex items-center gap-2"><Calendar className="w-4 h-4 text-green-600" /> {new Date(camp.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                                <p className="flex items-center gap-2"><Clock className="w-4 h-4 text-green-600" /> 09:00 AM - 05:00 PM</p>
+                                <p className="flex items-center gap-2"><Users className="w-4 h-4 text-green-600" /> 245 participants</p>
                             </div>
-                            <div className="flex items-center justify-between md:justify-end gap-4">
-                               <Badge
-                                    className={cn("text-xs capitalize h-7", {
-                                        "bg-green-100 text-green-800 border-green-200": camp.status === "upcoming",
-                                        "bg-blue-100 text-blue-800 border-blue-200": camp.status === "ongoing",
-                                        "bg-red-100 text-red-800 border-red-200": camp.status === "completed",
-                                    })}
-                                >
-                                    {camp.status}
-                                </Badge>
-                                <Button variant="outline" size="sm" asChild>
+                            <div className="mt-4 flex flex-wrap gap-2">
+                                {camp.services.map((service) => (
+                                <Badge key={service} variant="outline" className="text-xs">{service}</Badge>
+                                ))}
+                            </div>
+                            <div className="mt-4 flex items-center gap-2">
+                                <Button asChild className="w-full bg-green-600 hover:bg-green-700">
                                     <Link href={`/camps/${camp.id}`}>
-                                        <Eye className="h-4 w-4 mr-2"/>
-                                        View
+                                        <Eye className="mr-2 h-4 w-4"/> View Details
                                     </Link>
+                                </Button>
+                                <Button variant="outline" size="icon">
+                                  <Bookmark className="h-4 w-4" />
                                 </Button>
                             </div>
                         </div>
