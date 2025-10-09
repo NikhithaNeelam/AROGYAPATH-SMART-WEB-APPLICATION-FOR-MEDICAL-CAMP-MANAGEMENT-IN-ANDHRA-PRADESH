@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import type { Camp } from "@/lib/data";
 import { Button } from "../ui/button";
@@ -62,77 +62,47 @@ const MapUpdater = ({ camps }: { camps: Camp[] }) => {
 
 
 export default function ArogyaMap({ camps, loading }: { camps: Camp[]; loading: boolean }) {
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const [isMapContainerReady, setMapContainerReady] = useState(false);
-
-  useEffect(() => {
-    // This effect ensures that the map container is rendered and ready
-    // before we try to initialize the Leaflet map. This helps prevent
-    // race conditions and the "container already initialized" error.
-    setMapContainerReady(true);
-
-    // The cleanup function is crucial. When the component unmounts (or
-    // in React 18 strict mode, before re-mounting), we need to ensure
-    // that the Leaflet instance is properly destroyed to avoid the error.
-    return () => {
-      if (mapContainerRef.current) {
-        const container = mapContainerRef.current as any;
-        if (container._leaflet_id) {
-          // This is a common workaround to force Leaflet to "forget"
-          // that it has already initialized a map in this container.
-          container._leaflet_id = null;
-        }
-      }
-    };
-  }, []);
-
-
   if (loading) {
     return <Skeleton className="w-full h-full" />;
   }
   
   return (
-    <div ref={mapContainerRef} style={{ height: "100%", width: "100%" }}>
-        {isMapContainerReady && (
-            <MapContainer
-                center={[16.506174, 80.648015]} // Centered on Andhra Pradesh
-                zoom={7}
-                style={{ height: "100%", width: "100%", borderRadius: "inherit" }}
-                scrollWheelZoom={false}
-                >
-                <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                />
-                {camps.map((camp) => (
-                    <Marker
-                    key={camp.id}
-                    position={[camp.lat, camp.lng]}
-                    icon={getIcon(camp.status)}
-                    >
-                    <Popup>
-                        <div className="p-1 min-w-48">
-                        <h3 className="font-bold text-md mb-1">{camp.name}</h3>
-                        <p className="text-sm text-muted-foreground">
-                            {camp.organization}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                            Date: {new Date(camp.date).toLocaleDateString()}
-                        </p>
-                        <p className="text-sm text-muted-foreground capitalize">
-                            Status: {camp.status}
-                        </p>
-                        <Button size="sm" className="mt-2 w-full" variant="secondary">
-                            View Details
-                        </Button>
-                        </div>
-                    </Popup>
-                    </Marker>
-                ))}
-                <MapUpdater camps={camps} />
-            </MapContainer>
-        )}
-    </div>
+    <MapContainer
+        center={[16.506174, 80.648015]} // Centered on Andhra Pradesh
+        zoom={7}
+        style={{ height: "100%", width: "100%", borderRadius: "inherit" }}
+        scrollWheelZoom={false}
+        >
+        <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        {camps.map((camp) => (
+            <Marker
+            key={camp.id}
+            position={[camp.lat, camp.lng]}
+            icon={getIcon(camp.status)}
+            >
+            <Popup>
+                <div className="p-1 min-w-48">
+                <h3 className="font-bold text-md mb-1">{camp.name}</h3>
+                <p className="text-sm text-muted-foreground">
+                    {camp.organization}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                    Date: {new Date(camp.date).toLocaleDateString()}
+                </p>
+                <p className="text-sm text-muted-foreground capitalize">
+                    Status: {camp.status}
+                </p>
+                <Button size="sm" className="mt-2 w-full" variant="secondary">
+                    View Details
+                </Button>
+                </div>
+            </Popup>
+            </Marker>
+        ))}
+        <MapUpdater camps={camps} />
+    </MapContainer>
   );
 }
-
