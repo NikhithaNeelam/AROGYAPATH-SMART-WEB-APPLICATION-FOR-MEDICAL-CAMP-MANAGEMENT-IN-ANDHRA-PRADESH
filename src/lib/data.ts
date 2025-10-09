@@ -112,7 +112,7 @@ export const camps: Camp[] = [
   },
   {
     id: 3,
-    name: "Eye Care Camp",
+    name: "Eye Care Screening",
     organization: "Lions Club",
     date: "2024-06-10",
     status: "completed",
@@ -216,27 +216,38 @@ export const camps: Camp[] = [
   },
 ];
 
-export const dashboardStats = {
-  totalCamps: 132,
-  activeOrganizations: 28,
-  mostActiveDistrict: "Visakhapatnam",
-  upcomingCamps: 15,
-};
+export const dashboardStats = [
+    { label: "Total Camps", value: "156", icon: "totalCamps" },
+    { label: "Active Camps", value: "23", icon: "activeCamps" },
+    { label: "Participants", value: "12,450", icon: "participants" },
+    { label: "Hospitals", value: "45", icon: "hospitals" },
+];
 
-export const diseaseTrends = [
-  { name: 'Hypertension', value: 400, fill: "hsl(var(--chart-1))" },
-  { name: 'Diabetes', value: 300, fill: "hsl(var(--chart-2))" },
-  { name: 'Dental Caries', value: 250, fill: "hsl(var(--chart-3))" },
-  { name: 'Anemia', value: 200, fill: "hsl(var(--chart-4))" },
-  { name: 'Cataract', value: 150, fill: "hsl(var(--chart-5))" },
-]
+export const campStatusOverview = [
+    { status: "upcoming", count: 35 },
+    { status: "ongoing", count: 23 },
+    { status: "completed", count: 98 },
+];
 
-export const activeOrganizations = [
-  { name: 'Apollo Hospitals', value: 25, fill: "hsl(var(--chart-1))" },
-  { name: 'Govt. PHC', value: 20, fill: "hsl(var(--chart-2))" },
-  { name: 'Lions Club', value: 18, fill: "hsl(var(--chart-3))" },
-  { name: 'Smile Foundation', value: 15, fill: "hsl(var(--chart-4))" },
-  { name: 'Care India NGO', value: 12, fill: "hsl(var(--chart-5))" },
-]
+export const topHealthIssues = [
+    { name: "Diabetes", value: 2340, progress: 85 },
+    { name: "Heart Disease", value: 1567, progress: 60 },
+    { name: "Respiratory Issues", value: 1234, progress: 45 },
+    { name: "Hypertension", value: 980, progress: 35 },
+];
+
+export const recentCamps = [
+    { name: "General Health Checkup Camp", organization: "Apollo Hospitals", district: "Krishna District", status: "ongoing", date: "1/15/2024" },
+    { name: "Eye Care Screening", organization: "LV Prasad Eye Institute", district: "Guntur District", status: "upcoming", date: "1/18/2024" },
+    { name: "Diabetes Awareness Camp", organization: "Care Hospitals", district: "Chittoor District", status: "completed", date: "1/12/2024" },
+];
+
+export const districtPerformance = [
+    { name: "Krishna", camps: 28, participants: "2,340" },
+    { name: "Guntur", camps: 24, participants: "2,156" },
+    { name: "Visakhapatnam", camps: 22, participants: "1,890" },
+    { name: "Chittoor", camps: 18, participants: "1,567" },
+    { name: "West Godavari", camps: 16, participants: "1,234" },
+];
 
 export const sampleFeedback = `Overall, the medical camp was very well-organized. Many villagers mentioned the doctors were patient and thorough. The free distribution of medicines was a huge help for the elderly. However, the waiting time was too long, especially in the morning. Some people left without seeing a doctor. Also, there was a shortage of dental supplies by the afternoon, and the dental check-up section had to be closed early. It would be great if there were more registration counters next time to manage the crowd better. The awareness session on hygiene was very informative.`;
