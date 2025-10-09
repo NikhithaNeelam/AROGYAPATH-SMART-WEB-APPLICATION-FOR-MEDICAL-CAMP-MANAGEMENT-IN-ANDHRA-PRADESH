@@ -17,9 +17,9 @@ export function useUser() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const { data: userData, loading: userDataLoading } = useDoc<any>(
-    user && firestore ? doc(firestore, 'users', user.uid) : null
-  );
+  const docRef =
+    user && firestore ? doc(firestore, 'users', user.uid) : null;
+  const { data: userData, loading: userDataLoading } = useDoc<any>(docRef);
 
   useEffect(() => {
     if (!auth) {
@@ -62,7 +62,7 @@ export function useUser() {
     };
     await setDoc(userDocRef, newUserData);
 
-    setUser(user); // Optimistically update user state
+    // No need to call setUser here, onAuthStateChanged will handle it
     return userCredential;
   };
 
