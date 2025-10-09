@@ -8,6 +8,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import {
   Sheet,
@@ -23,20 +24,35 @@ import {
   ChevronDown,
   UserCircle,
   Map,
-  Stethoscope,
+  LogOut,
   Home,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useUser } from "@/firebase";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { useRouter } from "next/navigation";
 
 export default function Header() {
   const pathname = usePathname();
+  const { user, signOut, userData } = useUser();
+  const router = useRouter();
+
+
+  const handleSignOut = async () => {
+    // For demo purposes, we just redirect.
+    // In a real app, you'd call signOut()
+    router.push("/");
+  };
+
 
   const navLinks = [
-    { href: "/", label: "Home", icon: Home },
-    { href: "/map", label: "Camps Map", icon: Map },
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/", label: "Home", icon: Home, public: true },
+    { href: "/map", label: "Camps Map", icon: Map, public: true },
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, public: false },
   ];
+
+  const displayedNavLinks = user ? navLinks : navLinks.filter(l => l.public);
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-white">
@@ -50,7 +66,7 @@ export default function Header() {
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-2">
-          {navLinks.map((link) => (
+          {displayedNavLinks.map((link) => (
              <Button asChild variant="ghost" key={link.href} className={cn(
                 "font-semibold",
                 pathname === link.href ? "text-green-600" : "text-gray-600"
@@ -73,9 +89,38 @@ export default function Header() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button asChild>
-            <Link href="/login">Login</Link>
-          </Button>
+          {user ? (
+             <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                        <Avatar className="h-9 w-9">
+                        <AvatarImage src={user.photoURL ?? ""} alt={userData?.name ?? ""} />
+                        <AvatarFallback>{userData?.name?.[0] ?? user.email?.[0]}</AvatarFallback>
+                        </Avatar>
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                    <DropdownMenuItem disabled>
+                        <div className="flex flex-col space-y-1">
+                            <p className="text-sm font-medium leading-none">{userData?.name}</p>
+                            <p className="text-xs leading-none text-muted-foreground">
+                                {user.email}
+                            </p>
+                        </div>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleSignOut}>
+                        <LogOut className="mr-2 h-4 w-4" />
+                        <span>Log out</span>
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button asChild>
+                <Link href="/login">Login</Link>
+            </Button>
+          )}
+
         </nav>
 
         {/* Mobile Nav Trigger */}
@@ -88,7 +133,7 @@ export default function Header() {
                 </SheetTrigger>
                 <SheetContent side="right">
                  <div className="flex flex-col gap-4 py-8">
-                    {navLinks.map(({ href, label, icon: Icon }) => (
+                    {displayedNavLinks.map(({ href, label, icon: Icon }) => (
                          <SheetClose asChild key={href}>
                             <Link href={href} className={cn(
                                 "flex items-center p-4 text-lg font-semibold rounded-lg",
@@ -101,16 +146,22 @@ export default function Header() {
                     ))}
                     </div>
                     <div className="absolute bottom-8 left-4 right-4">
-                        <SheetClose asChild>
-                             <Link href="/login">
-                                <Button className="w-full mb-2">Login</Button>
-                             </Link>
-                        </SheetClose>
-                        <SheetClose asChild>
-                            <Link href="/register">
-                                <Button variant="outline" className="w-full">Register</Button>
-                            </Link>
-                        </SheetClose>
+                        {user ? (
+                             <Button onClick={handleSignOut} className="w-full">Logout</Button>
+                        ): (
+                            <>
+                                <SheetClose asChild>
+                                    <Link href="/login">
+                                        <Button className="w-full mb-2">Login</Button>
+                                    </Link>
+                                </SheetClose>
+                                <SheetClose asChild>
+                                    <Link href="/register">
+                                        <Button variant="outline" className="w-full">Register</Button>
+                                    </Link>
+                                </SheetClose>
+                            </>
+                        )}
                     </div>
                 </SheetContent>
             </Sheet>

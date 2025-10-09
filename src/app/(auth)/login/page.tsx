@@ -14,12 +14,19 @@ import { Label } from "@/components/ui/label";
 import { HeartPulse } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FormEvent } from "react";
+import { useToast } from "@/hooks/use-toast";
+
 
 export default function LoginPage() {
   const router = useRouter();
+  const { toast } = useToast();
 
   const handleLogin = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    toast({
+      title: "Login Successful",
+      description: "Redirecting to your dashboard...",
+    });
     router.push("/dashboard");
   };
 
@@ -28,11 +35,11 @@ export default function LoginPage() {
     <Card className="mx-auto max-w-sm">
       <CardHeader>
         <CardTitle className="text-2xl flex items-center gap-2">
-            <HeartPulse className="h-7 w-7 text-primary" />
+            <HeartPulse className="h-7 w-7 text-green-500" />
             Login to ArogyaPath
         </CardTitle>
         <CardDescription>
-          Enter your email below to login to your account
+          Enter any email and password for the demo.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -45,6 +52,7 @@ export default function LoginPage() {
               type="email"
               placeholder="member@panchayat.gov.in"
               required
+              defaultValue="demo@user.com"
             />
           </div>
           <div className="grid gap-2">
@@ -54,7 +62,7 @@ export default function LoginPage() {
                 Forgot your password?
               </Link>
             </div>
-            <Input id="password" name="password" type="password" required />
+            <Input id="password" name="password" type="password" required defaultValue="password" />
           </div>
           <Button type="submit" className="w-full">
             Login

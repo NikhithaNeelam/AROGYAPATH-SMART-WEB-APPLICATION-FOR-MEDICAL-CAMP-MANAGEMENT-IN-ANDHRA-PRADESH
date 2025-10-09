@@ -19,14 +19,20 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { HeartPulse } from "lucide-react";
-import { FormEvent, useState } from "react";
+import { FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { toast } = useToast();
 
   const handleRegister = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    toast({
+      title: "Registration Successful",
+      description: "Redirecting to your dashboard...",
+    });
     router.push("/dashboard");
   };
 
@@ -35,11 +41,11 @@ export default function RegisterPage() {
     <Card className="mx-auto max-w-sm">
       <CardHeader>
         <CardTitle className="text-xl flex items-center gap-2">
-            <HeartPulse className="h-7 w-7 text-primary" />
+            <HeartPulse className="h-7 w-7 text-green-500" />
             Register for ArogyaPath
         </CardTitle>
         <CardDescription>
-          Enter your information to create an account
+          Enter your information to create an account for the demo.
         </CardDescription>
       </CardHeader>
       <CardContent>
