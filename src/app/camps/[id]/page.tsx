@@ -15,6 +15,7 @@ import {
   Check,
   Stethoscope,
   Map,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
