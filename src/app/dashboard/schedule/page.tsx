@@ -29,11 +29,9 @@ import { Calendar as CalendarIcon, MapPin } from "lucide-react";
 import React, { FormEvent, useState } from "react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { useUser, useFirestore } from "@/firebase";
+import { useUser, useFirestore, FirestorePermissionError, errorEmitter } from "@/firebase";
 import { addDoc, collection } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
-import { errorEmitter } from "@/firebase/error-emitter";
-import { FirestorePermissionError } from "@/firebase/errors";
 import { useRouter } from "next/navigation";
 
 
@@ -99,7 +97,7 @@ export default function SchedulePage() {
         toast({
           variant: "destructive",
           title: "Uh oh! Something went wrong.",
-          description: "Could not schedule the camp. Check console for errors.",
+          description: "Could not schedule the camp.",
         });
       });
   };
