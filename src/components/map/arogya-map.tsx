@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import type { Camp } from "@/lib/data";
 import { Button } from "../ui/button";
@@ -62,24 +62,29 @@ const MapUpdater = ({ camps }: { camps: Camp[] }) => {
 
 
 export default function ArogyaMap({ camps, loading }: { camps: Camp[]; loading: boolean }) {
-  const mapRef = useRef<HTMLDivElement>(null);
-  const [mapInitialized, setMapInitialized] = React.useState(false);
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const [isMapContainerReady, setMapContainerReady] = useState(false);
 
   useEffect(() => {
-    // This effect handles the issue where the map container might be initialized
-    // multiple times in React's strict mode.
-    if (mapRef.current && !mapInitialized) {
-      // Mark the map as initialized if the container is ready
-      setMapInitialized(true);
-    }
-     // When the component unmounts, we need to clean up the map instance
-    // to prevent the "Map container is already initialized." error.
+    // This effect ensures that the map container is rendered and ready
+    // before we try to initialize the Leaflet map. This helps prevent
+    // race conditions and the "container already initialized" error.
+    setMapContainerReady(true);
+
+    // The cleanup function is crucial. When the component unmounts (or
+    // in React 18 strict mode, before re-mounting), we need to ensure
+    // that the Leaflet instance is properly destroyed to avoid the error.
     return () => {
-        if ((mapRef.current as any)?._leaflet_id) {
-            (mapRef.current as any)._leaflet_id = null;
+      if (mapContainerRef.current) {
+        const container = mapContainerRef.current as any;
+        if (container._leaflet_id) {
+          // This is a common workaround to force Leaflet to "forget"
+          // that it has already initialized a map in this container.
+          container._leaflet_id = null;
         }
+      }
     };
-  }, [mapRef, mapInitialized]);
+  }, []);
 
 
   if (loading) {
@@ -87,8 +92,8 @@ export default function ArogyaMap({ camps, loading }: { camps: Camp[]; loading: 
   }
   
   return (
-    <div ref={mapRef} style={{ height: "100%", width: "100%" }}>
-        {mapInitialized && (
+    <div ref={mapContainerRef} style={{ height: "100%", width: "100%" }}>
+        {isMapContainerReady && (
             <MapContainer
                 center={[16.506174, 80.648015]} // Centered on Andhra Pradesh
                 zoom={7}
@@ -130,3 +135,4 @@ export default function ArogyaMap({ camps, loading }: { camps: Camp[]; loading: 
     </div>
   );
 }
+
