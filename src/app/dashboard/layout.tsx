@@ -19,7 +19,8 @@ export default function DashboardLayout({
         </Sidebar>
         <SidebarInset>
           <div className="p-4 lg:p-6">
-            <div className="md:hidden mb-4">
+            <div className="md:hidden mb-4 flex items-center justify-between">
+                <p className="text-lg font-semibold">Dashboard Menu</p>
                 <SidebarTrigger />
             </div>
             {children}

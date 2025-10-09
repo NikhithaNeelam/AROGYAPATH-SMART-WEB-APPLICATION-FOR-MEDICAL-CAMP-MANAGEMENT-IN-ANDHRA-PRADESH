@@ -15,7 +15,9 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { useUser } from "@/firebase";
 
 const menuItems = [
   {
@@ -42,20 +44,35 @@ const menuItems = [
 
 export default function DashboardNav() {
   const pathname = usePathname();
+  const { userData } = useUser();
+
+  const filteredMenuItems = menuItems.filter(item => {
+    if (userData?.role === "Panchayat Member") {
+        return item.href !== "/dashboard/schedule" && item.href !== "/dashboard/feedback";
+    }
+    return true;
+  });
 
   return (
     <>
-      <SidebarHeader>
-        <Link href="/" className="flex items-center gap-2">
+      <SidebarHeader className="flex items-center justify-between md:hidden">
+         <Link href="/" className="flex items-center gap-2">
           <HeartPulseIcon className="h-8 w-8 text-primary" />
           <span className="text-xl font-bold tracking-tight text-primary font-headline">
             ArogyaPath
           </span>
         </Link>
+        <SidebarTrigger />
+      </SidebarHeader>
+       <SidebarHeader className="hidden md:flex items-center gap-2">
+         <HeartPulseIcon className="h-8 w-8 text-primary" />
+          <span className="text-xl font-bold tracking-tight text-primary font-headline">
+            ArogyaPath
+          </span>
       </SidebarHeader>
       <SidebarContent>
         <SidebarMenu>
-          {menuItems.map((item) => (
+          {filteredMenuItems.map((item) => (
             <SidebarMenuItem key={item.href}>
               <Link href={item.href} className="w-full">
                 <SidebarMenuButton

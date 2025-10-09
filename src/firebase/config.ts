@@ -4,10 +4,10 @@
 // The following is a sample Firebase configuration object that will be
 // replaced with your project's configuration object at build time.
 export const firebaseConfig = {
-  apiKey: 'REPLACE_WITH_YOUR_API_KEY',
-  authDomain: 'REPLACE_WITH_YOUR_AUTH_DOMAIN',
-  projectId: 'REPLACE_WITH_YOUR_PROJECT_ID',
-  storageBucket: 'REPLACE_WITH_YOUR_STORAGE_BUCKET',
-  messagingSenderId: 'REPLACE_WITH_YOUR_MESSAGING_SENDER_ID',
-  appId: 'REPLACE_WITH_YOUR_APP_ID',
+  "projectId": "studio-3126248224-b48f6",
+  "appId": "1:367958453033:web:6c4b47a09b014d112a6538",
+  "apiKey": "AIzaSyAYO8JtJBbvzVBlz0NKjZSDhj3XlXBxxtY",
+  "authDomain": "studio-3126248224-b48f6.firebaseapp.com",
+  "measurementId": "",
+  "messagingSenderId": "367958453033"
 };
