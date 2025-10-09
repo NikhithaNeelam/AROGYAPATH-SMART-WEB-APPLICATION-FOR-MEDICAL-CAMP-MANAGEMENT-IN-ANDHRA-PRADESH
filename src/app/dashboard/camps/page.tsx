@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -12,7 +11,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Camp, camps as mockCamps } from "@/lib/data";
 import { cn } from "@/lib/utils";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
@@ -24,14 +23,61 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { ListFilter, Search } from "lucide-react";
+import { useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, query, onSnapshot } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
+import { FirestorePermissionError, errorEmitter } from "@/firebase";
 
 export default function CampsPage() {
-  const [camps] = useState<Camp[]>(mockCamps);
+  const [camps, setCamps] = useState<(Camp & {id: string})[] | null>(null);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilters, setStatusFilters] = useState<string[]>([]);
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
+  const campsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, "camps"));
+  }, [firestore]);
+
+
+  useEffect(() => {
+    if (!campsQuery) {
+        setLoading(false);
+        // Fallback to mock data if firestore is not available
+        setCamps(mockCamps.map(c => ({...c, id: c.id.toString()})));
+        return;
+    }
+
+    setLoading(true);
+    const unsubscribe = onSnapshot(campsQuery, (querySnapshot) => {
+        const campsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Camp & {id: string}));
+        setCamps(campsData);
+        setLoading(false);
+    }, async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: 'camps',
+          operation: 'list',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+
+        toast({
+          variant: "destructive",
+          title: "Error fetching camps",
+          description: "Using fallback data due to permissions issue."
+        })
+        setCamps(mockCamps.map(c => ({...c, id: c.id.toString()})));
+        setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [campsQuery, toast]);
+
 
   const filteredCamps = useMemo(() => {
-    return camps.filter(camp => {
+    const data = camps || [];
+    return data.filter(camp => {
       const searchMatch = search ? 
         camp.name.toLowerCase().includes(search.toLowerCase()) || 
         camp.organization.toLowerCase().includes(search.toLowerCase()) ||
@@ -112,7 +158,13 @@ export default function CampsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredCamps.map((camp) => (
+            {loading ? (
+                <TableRow>
+                    <TableCell colSpan={6} className="h-24 text-center">
+                        Loading camps...
+                    </TableCell>
+                </TableRow>
+            ) : filteredCamps.map((camp) => (
               <TableRow key={camp.id}>
                 <TableCell className="font-medium">{camp.name}</TableCell>
                 <TableCell>{camp.organization}</TableCell>
@@ -122,9 +174,9 @@ export default function CampsPage() {
                 <TableCell>
                   <Badge
                     className={cn({
-                      "bg-blue-100 text-blue-800 border-blue-200": camp.status === "upcoming",
-                      "bg-yellow-100 text-yellow-800 border-yellow-200": camp.status === "ongoing",
-                      "bg-green-100 text-green-800 border-green-200": camp.status === "completed",
+                      "bg-blue-100 text-blue-800 hover:bg-blue-100/80 border-blue-200": camp.status === "upcoming",
+                      "bg-yellow-100 text-yellow-800 hover:bg-yellow-100/80 border-yellow-200": camp.status === "ongoing",
+                      "bg-green-100 text-green-800 hover:bg-green-100/80 border-green-200": camp.status === "completed",
                     })}
                   >
                     {camp.status.charAt(0).toUpperCase() + camp.status.slice(1)}
@@ -132,7 +184,7 @@ export default function CampsPage() {
                 </TableCell>
               </TableRow>
             ))}
-             {filteredCamps.length === 0 && (
+             {!loading && filteredCamps.length === 0 && (
                 <TableRow>
                     <TableCell colSpan={6} className="h-24 text-center">
                         No camps found.
