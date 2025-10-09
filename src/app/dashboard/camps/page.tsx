@@ -16,7 +16,7 @@ import {
   Bookmark,
 } from "lucide-react";
 import { useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query, onSnapshot } from "firebase/firestore";
+import { collection, query, onSnapshot, getDocs } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { FirestorePermissionError, errorEmitter } from "@/firebase";
 import { Badge } from "@/components/ui/badge";
@@ -143,40 +143,38 @@ export default function CampsPage() {
   }, [firestore]);
 
   useEffect(() => {
-    if (!campsQuery) {
-      setLoading(false);
-      setCamps(mockCamps.map((c) => ({ ...c, id: c.id.toString() })));
-      return;
-    }
-
-    setLoading(true);
-    const unsubscribe = onSnapshot(
-      campsQuery,
-      (querySnapshot) => {
-        const campsData = querySnapshot.docs.map(
-          (doc) => ({ id: doc.id, ...doc.data() } as CampWithId)
-        );
-        setCamps(campsData);
-        setLoading(false);
-      },
-      async (error) => {
-        const permissionError = new FirestorePermissionError({
-          path: "camps",
-          operation: "list",
-        });
-        errorEmitter.emit("permission-error", permissionError);
-
-        toast({
-          variant: "destructive",
-          title: "Error fetching camps",
-          description: "Using fallback data due to permissions issue.",
-        });
+    const fetchCamps = async () => {
+      if (!campsQuery) {
+        // Fallback to mock data if firestore is not available
         setCamps(mockCamps.map((c) => ({ ...c, id: c.id.toString() })));
         setLoading(false);
+        return;
       }
-    );
+      setLoading(true);
+      try {
+        const querySnapshot = await getDocs(campsQuery);
+        const campsData = querySnapshot.docs.map(
+            (doc) => ({ id: doc.id, ...doc.data() } as CampWithId)
+        );
+        setCamps(campsData);
+      } catch (error) {
+          const permissionError = new FirestorePermissionError({
+            path: "camps",
+            operation: "list",
+          });
+          errorEmitter.emit("permission-error", permissionError);
 
-    return () => unsubscribe();
+          toast({
+            variant: "destructive",
+            title: "Error fetching camps",
+            description: "Using fallback data due to a permissions issue.",
+          });
+          setCamps(mockCamps.map((c) => ({ ...c, id: c.id.toString() })));
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCamps();
   }, [campsQuery, toast]);
 
   const filteredCamps = useMemo(() => {
