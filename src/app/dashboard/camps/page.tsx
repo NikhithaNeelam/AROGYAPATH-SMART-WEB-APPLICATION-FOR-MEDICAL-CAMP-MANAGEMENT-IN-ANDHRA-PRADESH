@@ -10,76 +10,95 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import type { Camp } from "@/lib/data";
+import { Camp, camps as mockCamps } from "@/lib/data";
 import { cn } from "@/lib/utils";
-import { useFirestore, useMemoFirebase, FirestorePermissionError, errorEmitter } from "@/firebase";
-import { collection, onSnapshot, query } from "firebase/firestore";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useEffect, useState } from "react";
-import { useToast } from "@/hooks/use-toast";
+import { useMemo, useState } from "react";
+import { Input } from "@/components/ui/input";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { ListFilter, Search } from "lucide-react";
 
 export default function CampsPage() {
-  const firestore = useFirestore();
-  const { toast } = useToast();
-  const [camps, setCamps] = useState<(Camp & {id: string})[] | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [camps] = useState<Camp[]>(mockCamps);
+  const [search, setSearch] = useState("");
+  const [statusFilters, setStatusFilters] = useState<string[]>([]);
 
-  const campsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, "camps"));
-  }, [firestore]);
-
-  useEffect(() => {
-    if (!campsQuery) {
-        setLoading(false);
-        return;
-    }
-
-    const unsubscribe = onSnapshot(campsQuery, (querySnapshot) => {
-        const campsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Camp & {id: string}));
-        setCamps(campsData);
-        setLoading(false);
-    }, async (error) => {
-        const permissionError = new FirestorePermissionError({
-          path: campsQuery.path,
-          operation: 'list',
-        });
-        errorEmitter.emit('permission-error', permissionError);
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: "You do not have permission to view camps.",
-        });
-        setLoading(false);
+  const filteredCamps = useMemo(() => {
+    return camps.filter(camp => {
+      const searchMatch = search ? 
+        camp.name.toLowerCase().includes(search.toLowerCase()) || 
+        camp.organization.toLowerCase().includes(search.toLowerCase()) ||
+        camp.district.toLowerCase().includes(search.toLowerCase()) ||
+        camp.mandal.toLowerCase().includes(search.toLowerCase())
+        : true;
+      const statusMatch = statusFilters.length > 0 ? statusFilters.includes(camp.status) : true;
+      return searchMatch && statusMatch;
     });
+  }, [camps, search, statusFilters]);
 
-    return () => unsubscribe();
-  }, [campsQuery, toast]);
-
-
-  if (loading) {
-    return (
-      <div className="space-y-6">
-        <h1 className="text-3xl font-bold tracking-tight font-headline">
-          Manage Medical Camps
-        </h1>
-        <div className="border rounded-lg p-4">
-          <Skeleton className="h-8 w-1/4 mb-4" />
-          <div className="space-y-2">
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
-          </div>
-        </div>
-      </div>
-    )
-  }
+  const toggleStatusFilter = (status: string) => {
+    setStatusFilters(prev => 
+      prev.includes(status) ? prev.filter(s => s !== status) : [...prev, status]
+    );
+  };
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight font-headline">
-        Manage Medical Camps
-      </h1>
+       <div className="flex items-center justify-between">
+        <h1 className="text-3xl font-bold tracking-tight font-headline">
+          Manage Medical Camps
+        </h1>
+      </div>
+      <div className="flex items-center gap-4">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input 
+            placeholder="Search camps by name, organization, district, or mandal..." 
+            className="pl-10" 
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm" className="h-10 gap-1">
+              <ListFilter className="h-3.5 w-3.5" />
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                Filter
+              </span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuLabel>Filter by status</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuCheckboxItem
+              checked={statusFilters.includes("upcoming")}
+              onCheckedChange={() => toggleStatusFilter("upcoming")}
+            >
+              Upcoming
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={statusFilters.includes("ongoing")}
+              onCheckedChange={() => toggleStatusFilter("ongoing")}
+            >
+              Ongoing
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuCheckboxItem
+              checked={statusFilters.includes("completed")}
+              onCheckedChange={() => toggleStatusFilter("completed")}
+            >
+              Completed
+            </DropdownMenuCheckboxItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
       <div className="border rounded-lg">
         <Table>
           <TableHeader>
@@ -87,38 +106,35 @@ export default function CampsPage() {
               <TableHead>Camp Name</TableHead>
               <TableHead>Organization</TableHead>
               <TableHead>District</TableHead>
+              <TableHead>Mandal</TableHead>
               <TableHead>Date</TableHead>
               <TableHead>Status</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {camps?.map((camp) => (
+            {filteredCamps.map((camp) => (
               <TableRow key={camp.id}>
                 <TableCell className="font-medium">{camp.name}</TableCell>
                 <TableCell>{camp.organization}</TableCell>
                 <TableCell>{camp.district}</TableCell>
+                <TableCell>{camp.mandal}</TableCell>
                 <TableCell>{new Date(camp.date).toLocaleDateString()}</TableCell>
                 <TableCell>
                   <Badge
-                    variant={
-                      camp.status === "upcoming" ? "default" :
-                      camp.status === "ongoing" ? "secondary" :
-                      "destructive"
-                    }
                     className={cn({
-                      "bg-green-500/80 text-green-50": camp.status === "upcoming",
-                      "bg-blue-500/80 text-blue-50": camp.status === "ongoing",
-                      "bg-red-500/80 text-red-50": camp.status === "completed",
+                      "bg-blue-100 text-blue-800 border-blue-200": camp.status === "upcoming",
+                      "bg-yellow-100 text-yellow-800 border-yellow-200": camp.status === "ongoing",
+                      "bg-green-100 text-green-800 border-green-200": camp.status === "completed",
                     })}
                   >
-                    {camp.status}
+                    {camp.status.charAt(0).toUpperCase() + camp.status.slice(1)}
                   </Badge>
                 </TableCell>
               </TableRow>
             ))}
-             {camps?.length === 0 && (
+             {filteredCamps.length === 0 && (
                 <TableRow>
-                    <TableCell colSpan={5} className="h-24 text-center">
+                    <TableCell colSpan={6} className="h-24 text-center">
                         No camps found.
                     </TableCell>
                 </TableRow>

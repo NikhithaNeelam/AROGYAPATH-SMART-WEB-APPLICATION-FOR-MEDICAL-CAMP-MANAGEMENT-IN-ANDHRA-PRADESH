@@ -17,7 +17,6 @@ import {
   SidebarMenuButton,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { useUser } from "@/firebase";
 
 const menuItems = [
   {
@@ -44,14 +43,6 @@ const menuItems = [
 
 export default function DashboardNav() {
   const pathname = usePathname();
-  const { userData } = useUser();
-
-  const filteredMenuItems = menuItems.filter(item => {
-    if (userData?.role === "Panchayat Member") {
-        return item.href !== "/dashboard/schedule" && item.href !== "/dashboard/feedback";
-    }
-    return true;
-  });
 
   return (
     <>
@@ -72,7 +63,7 @@ export default function DashboardNav() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarMenu>
-          {filteredMenuItems.map((item) => (
+          {menuItems.map((item) => (
             <SidebarMenuItem key={item.href}>
               <Link href={item.href} className="w-full">
                 <SidebarMenuButton

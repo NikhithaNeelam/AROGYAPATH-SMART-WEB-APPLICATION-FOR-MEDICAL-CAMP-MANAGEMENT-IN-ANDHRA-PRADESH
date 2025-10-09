@@ -5,52 +5,33 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
   HeartPulse,
+  Home,
   LayoutDashboard,
-  LogIn,
-  LogOut,
   Menu,
-  UserPlus,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { useUser } from "@/firebase/auth/use-user";
 
 export default function Header() {
   const pathname = usePathname();
-  const { user, signOut } = useUser();
 
-  const navLinks = user
-    ? [
-        { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-        { href: "#", label: "Logout", icon: LogOut, onClick: () => signOut() },
-      ]
-    : [
-        { href: "/login", label: "Login", icon: LogIn },
-        { href: "/register", label: "Register", icon: UserPlus },
-      ];
-
+  const navLinks = [
+    { href: "/", label: "Home", icon: Home },
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  ];
 
   const renderNavLinks = (isMobile = false) =>
-    navLinks.map(({ href, label, icon: Icon, onClick }) => (
+    navLinks.map(({ href, label, icon: Icon }) => (
       <Button
         key={label}
         variant={pathname === href ? "secondary" : "ghost"}
-        asChild={!onClick}
+        asChild
         className={cn("w-full justify-start", { "text-lg p-6": isMobile })}
-        onClick={onClick}
       >
-        {onClick ? (
-            <>
-                <Icon className="mr-2 h-4 w-4" />
-                {label}
-            </>
-        ) : (
-            <Link href={href}>
-                <Icon className="mr-2 h-4 w-4" />
-                {label}
-            </Link>
-        )}
-        
+        <Link href={href}>
+          <Icon className="mr-2 h-4 w-4" />
+          {label}
+        </Link>
       </Button>
     ));
 

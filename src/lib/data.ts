@@ -13,25 +13,75 @@ export type Camp = {
 };
 
 export const districts = [
-  { id: 1, name: "Visakhapatnam" },
-  { id: 2, name: "Guntur" },
-  { id: 3, name: "Krishna" },
-  { id: 4, name: "East Godavari" },
-  { id: 5, name: "Chittoor" },
+    { id: 1, name: "Srikakulam" },
+    { id: 2, name: "Vizianagaram" },
+    { id: 3, name: "Parvathipuram Manyam" },
+    { id: 4, name: "Alluri Sitharama Raju" },
+    { id: 5, name: "Visakhapatnam" },
+    { id: 6, name: "Anakapalli" },
+    { id: 7, name: "Kakinada" },
+    { id: 8, name: "Dr. B.R. Ambedkar Konaseema" },
+    { id: 9, name: "East Godavari" },
+    { id: 10, name: "West Godavari" },
+    { id: 11, name: "Eluru" },
+    { id: 12, name: "Krishna" },
+    { id: 13, name: "NTR" },
+    { id: 14, name: "Guntur" },
+    { id: 15, name: "Bapatla" },
+    { id: 16, name: "Palnadu" },
+    { id: 17, name: "Prakasam" },
+    { id: 18, name: "Sri Potti Sriramulu Nellore" },
+    { id: 19, name: "Kurnool" },
+    { id: 20, name: "Nandyal" },
+    { id: 21, name: "Ananthapuramu" },
+    { id: 22, name: "Sri Sathya Sai" },
+    { id: 23, name: "YSR" },
+    { id: 24, name: "Annamayya" },
+    { id: 25, name: "Tirupati" },
+    { id: 26, name: "Chittoor" },
 ];
 
 export const mandals = [
-  { id: 1, name: "Gajuwaka", districtId: 1 },
-  { id: 2, name: "Anandapuram", districtId: 1 },
-  { id: 3, name: "Tadepalle", districtId: 2 },
-  { id: 4, name: "Mangalagiri", districtId: 2 },
-  { id: 5, name: "Vijayawada (Urban)", districtId: 3 },
-  { id: 6, name: "Machilipatnam", districtId: 3 },
-  { id: 7, name: "Rajahmundry", districtId: 4 },
-  { id: 8, name: "Kakinada", districtId: 4 },
-  { id: 9, name: "Tirupati (Urban)", districtId: 5 },
-  { id: 10, name: "Chittoor", districtId: 5 },
+    // Visakhapatnam
+    { id: 1, name: "Gajuwaka", districtId: 5 },
+    { id: 2, name: "Anandapuram", districtId: 5 },
+    { id: 3, name: "Bheemunipatnam", districtId: 5 },
+    { id: 4, name: "Padmanabham", districtId: 5 },
+    { id: 5, name: "Visakhapatnam (Urban)", districtId: 5 },
+
+    // Guntur
+    { id: 6, name: "Tadepalle", districtId: 14 },
+    { id: 7, name: "Mangalagiri", districtId: 14 },
+    { id: 8, name: "Guntur East", districtId: 14 },
+    { id: 9, name: "Guntur West", districtId: 14 },
+
+    // Krishna
+    { id: 10, name: "Machilipatnam", districtId: 12 },
+    { id: 11, name: "Gudivada", districtId: 12 },
+    { id: 12, name: "Pedana", districtId: 12 },
+
+    // NTR
+    { id: 13, name: "Vijayawada (Urban)", districtId: 13 },
+    { id: 14, name: "Ibrahimpatnam", districtId: 13 },
+    { id: 15, name: "Mylavaram", districtId: 13 },
+
+    // East Godavari
+    { id: 16, name: "Rajahmundry (Urban)", districtId: 9 },
+    { id: 17, name: "Rajanagaram", districtId: 9 },
+
+    // Kakinada
+    { id: 18, name: "Kakinada (Urban)", districtId: 7 },
+    { id: 19, name: "Samalkota", districtId: 7 },
+
+    // Chittoor
+    { id: 20, name: "Chittoor", districtId: 26 },
+    { id: 21, name: "G.D. Nellore", districtId: 26 },
+
+    // Tirupati
+    { id: 22, name: "Tirupati (Urban)", districtId: 25 },
+    { id: 23, name: "Srikalahasti", districtId: 25 }
 ];
+
 
 export const camps: Camp[] = [
   {
@@ -58,7 +108,7 @@ export const camps: Camp[] = [
     district: "Guntur",
     mandal: "Tadepalle",
     services: ["Dental Scaling", "Tooth Extraction", "Oral Hygiene Awareness"],
-    feedbackSummary: "High attendance",
+    feedbackSummary: "High attendance, good feedback on doctor's patience.",
   },
   {
     id: 3,
@@ -68,10 +118,10 @@ export const camps: Camp[] = [
     status: "completed",
     lat: 16.5167,
     lng: 80.6417,
-    district: "Krishna",
+    district: "NTR",
     mandal: "Vijayawada (Urban)",
     services: ["Vision Test", "Cataract Screening", "Free Spectacles"],
-    feedbackSummary: "Very successful, many cataract cases identified.",
+    feedbackSummary: "Very successful, over 200 spectacles distributed.",
   },
   {
     id: 4,
@@ -81,8 +131,8 @@ export const camps: Camp[] = [
     status: "upcoming",
     lat: 16.9891,
     lng: 82.2475,
-    district: "East Godavari",
-    mandal: "Kakinada",
+    district: "Kakinada",
+    mandal: "Kakinada (Urban)",
     services: ["Cervical Cancer Screening", "Anemia Test", "Gynecologist Consultation"],
     feedbackSummary: "Awaited",
   },
@@ -94,7 +144,7 @@ export const camps: Camp[] = [
     status: "completed",
     lat: 13.6288,
     lng: 79.4192,
-    district: "Chittoor",
+    district: "Tirupati",
     mandal: "Tirupati (Urban)",
     services: ["Polio Drops", "MMR Vaccine", "BCG Vaccine"],
     feedbackSummary: "Excellent turnout, vaccination goals met.",
@@ -103,14 +153,66 @@ export const camps: Camp[] = [
     id: 6,
     name: "Cardiac Health Screening",
     organization: "Manipal Hospitals",
-    date: "2024-07-25",
+    date: "2024-07-28",
     status: "ongoing",
     lat: 16.5062,
     lng: 80.6480,
-    district: "Krishna",
+    district: "NTR",
     mandal: "Vijayawada (Urban)",
     services: ["ECG", "Blood Pressure", "Cholesterol Test"],
     feedbackSummary: "Ongoing",
+  },
+  {
+    id: 7,
+    name: "Diabetes Awareness & Checkup",
+    organization: "Rotary Club of Vizag",
+    date: "2024-08-20",
+    status: "upcoming",
+    lat: 17.729,
+    lng: 83.321,
+    district: "Visakhapatnam",
+    mandal: "Visakhapatnam (Urban)",
+    services: ["Random Blood Sugar", "HbA1c Test", "Diabetic Dietician Consultation"],
+    feedbackSummary: "Awaited",
+  },
+  {
+    id: 8,
+    name: "Orthopedic Consultation Camp",
+    organization: "Pinnacle Hospitals",
+    date: "2024-07-05",
+    status: "completed",
+    lat: 17.740,
+    lng: 83.318,
+    district: "Visakhapatnam",
+    mandal: "Anandapuram",
+    services: ["Bone Density Test", "Joint Pain Consultation", "Physiotherapy Advice"],
+    feedbackSummary: "High number of elderly patients attended. Request for more such camps.",
+  },
+  {
+    id: 9,
+    name: "Mental Health Awareness",
+    organization: "Mindful Foundation",
+    date: "2024-09-10",
+    status: "upcoming",
+    lat: 16.306,
+    lng: 80.436,
+    district: "Guntur",
+    mandal: "Guntur West",
+    services: ["Stress Management Workshop", "One-on-one Counseling", "Depression Screening"],
+    feedbackSummary: "Awaited",
+  },
+    {
+    id: 10,
+    name: "ENT Check-up Camp",
+    organization: "Govt. ENT Hospital",
+    date: "2024-06-15",
+    status: "completed",
+    lat: 16.99,
+    lng: 82.25,
+    district: "East Godavari",
+    mandal: "Rajahmundry (Urban)",
+    services: ["Hearing Test", "Throat Examination", "Nasal Endoscopy"],
+    feedbackSummary: "Good response. Identified several cases of hearing loss in children.",
   },
 ];
 
@@ -122,19 +224,19 @@ export const dashboardStats = {
 };
 
 export const diseaseTrends = [
-  { name: 'Hypertension', value: 400, fill: "var(--color-chart-1)" },
-  { name: 'Diabetes', value: 300, fill: "var(--color-chart-2)" },
-  { name: 'Dental Caries', value: 250, fill: "var(--color-chart-3)" },
-  { name: 'Anemia', value: 200, fill: "var(--color-chart-4)" },
-  { name: 'Cataract', value: 150, fill: "var(--color-chart-5)" },
+  { name: 'Hypertension', value: 400, fill: "hsl(var(--chart-1))" },
+  { name: 'Diabetes', value: 300, fill: "hsl(var(--chart-2))" },
+  { name: 'Dental Caries', value: 250, fill: "hsl(var(--chart-3))" },
+  { name: 'Anemia', value: 200, fill: "hsl(var(--chart-4))" },
+  { name: 'Cataract', value: 150, fill: "hsl(var(--chart-5))" },
 ]
 
 export const activeOrganizations = [
-  { name: 'Apollo Hospitals', value: 25, fill: "var(--color-chart-1)" },
-  { name: 'Govt. PHC', value: 20, fill: "var(--color-chart-2)" },
-  { name: 'Lions Club', value: 18, fill: "var(--color-chart-3)" },
-  { name: 'Smile Foundation', value: 15, fill: "var(--color-chart-4)" },
-  { name: 'Care India NGO', value: 12, fill: "var(--color-chart-5)" },
+  { name: 'Apollo Hospitals', value: 25, fill: "hsl(var(--chart-1))" },
+  { name: 'Govt. PHC', value: 20, fill: "hsl(var(--chart-2))" },
+  { name: 'Lions Club', value: 18, fill: "hsl(var(--chart-3))" },
+  { name: 'Smile Foundation', value: 15, fill: "hsl(var(--chart-4))" },
+  { name: 'Care India NGO', value: 12, fill: "hsl(var(--chart-5))" },
 ]
 
 export const sampleFeedback = `Overall, the medical camp was very well-organized. Many villagers mentioned the doctors were patient and thorough. The free distribution of medicines was a huge help for the elderly. However, the waiting time was too long, especially in the morning. Some people left without seeing a doctor. Also, there was a shortage of dental supplies by the afternoon, and the dental check-up section had to be closed early. It would be great if there were more registration counters next time to manage the crowd better. The awareness session on hygiene was very informative.`;
