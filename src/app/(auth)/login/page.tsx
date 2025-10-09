@@ -12,41 +12,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { HeartPulse } from "lucide-react";
-import { useUser } from "@/firebase/auth/use-user";
 import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
-import { useToast } from "@/hooks/use-toast";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { FormEvent } from "react";
 
 export default function LoginPage() {
-  const { signIn } = useUser();
   const router = useRouter();
-  const { toast } = useToast();
-  const [error, setError] = useState<string | null>(null);
 
-  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
+  const handleLogin = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setError(null);
-    const formData = new FormData(event.currentTarget);
-    const email = formData.get("email") as string;
-    const password = formData.get("password") as string;
-
-    if (!email || !password) {
-      setError("Email and password are required.");
-      return;
-    }
-
-    try {
-      await signIn(email, password);
-      router.push("/dashboard");
-    } catch (e: any) {
-      setError(e.message);
-      toast({
-        variant: "destructive",
-        title: "Login Failed",
-        description: e.message || "An unexpected error occurred.",
-      });
-    }
+    router.push("/dashboard");
   };
 
 
@@ -63,12 +37,6 @@ export default function LoginPage() {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleLogin} className="grid gap-4">
-          {error && (
-            <Alert variant="destructive">
-              <AlertTitle>Error</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
             <Input
