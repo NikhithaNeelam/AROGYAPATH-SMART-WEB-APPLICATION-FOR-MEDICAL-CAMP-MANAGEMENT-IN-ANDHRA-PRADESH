@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useFormStatus } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -33,7 +33,7 @@ function SubmitButton() {
 }
 
 export default function FeedbackPage() {
-  const [state, formAction] = useFormState(analyzeFeedbackAction, initialState);
+  const [state, formAction] = useActionState(analyzeFeedbackAction, initialState);
 
   return (
     <div className="space-y-6">
