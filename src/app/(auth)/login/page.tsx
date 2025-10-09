@@ -12,14 +12,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { HeartPulse } from "lucide-react";
-import { useAuth } from "@/firebase";
+import { useUser } from "@/firebase/auth/use-user";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function LoginPage() {
-  const { signIn } = useAuth();
+  const { signIn } = useUser();
   const router = useRouter();
   const { toast } = useToast();
   const [error, setError] = useState<string | null>(null);

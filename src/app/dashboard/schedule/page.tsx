@@ -29,7 +29,7 @@ import { Calendar as CalendarIcon, MapPin } from "lucide-react";
 import React, { FormEvent, useState } from "react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { useAuth, useFirestore } from "@/firebase";
+import { useUser, useFirestore } from "@/firebase";
 import { addDoc, collection } from "firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { errorEmitter } from "@/firebase/error-emitter";
@@ -40,7 +40,7 @@ import { useRouter } from "next/navigation";
 export default function SchedulePage() {
   const [date, setDate] = React.useState<Date>();
   const [district, setDistrict] = useState("");
-  const { user } = useAuth();
+  const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
@@ -79,30 +79,29 @@ export default function SchedulePage() {
         return;
     }
 
-
-    try {
-      const campsCollection = collection(firestore, "camps");
-      const docRef = await addDoc(campsCollection, campData);
-      toast({
-        title: "Success!",
-        description: `Camp "${campData.name}" has been scheduled.`,
-      });
-      router.push("/dashboard/camps");
-      
-    } catch (e: any) {
-       const permissionError = new FirestorePermissionError({
-          path: 'camps',
-          operation: 'create',
-          requestResourceData: campData,
+    const campsCollection = collection(firestore, "camps");
+    addDoc(campsCollection, campData)
+      .then((docRef) => {
+        toast({
+          title: "Success!",
+          description: `Camp "${campData.name}" has been scheduled.`,
+        });
+        router.push("/dashboard/camps");
+      })
+      .catch((e: any) => {
+        const permissionError = new FirestorePermissionError({
+            path: campsCollection.path,
+            operation: 'create',
+            requestResourceData: campData,
         });
 
-      errorEmitter.emit('permission-error', permissionError);
-      toast({
-        variant: "destructive",
-        title: "Uh oh! Something went wrong.",
-        description: "Could not schedule the camp. Check console for errors.",
+        errorEmitter.emit('permission-error', permissionError);
+        toast({
+          variant: "destructive",
+          title: "Uh oh! Something went wrong.",
+          description: "Could not schedule the camp. Check console for errors.",
+        });
       });
-    }
   };
 
 
@@ -152,7 +151,10 @@ export default function SchedulePage() {
                     <SelectValue placeholder="Select Mandal" />
                   </SelectTrigger>
                   <SelectContent>
-                    {mandals.filter(m => m.districtId.toString() === district || districts.find(d => d.name === district)?.id === m.districtId).map((m) => (
+                    {mandals.filter(m => {
+                        const districtObj = districts.find(d => d.name === district);
+                        return districtObj && m.districtId === districtObj.id;
+                    }).map((m) => (
                       <SelectItem key={m.id} value={m.name}>
                         {m.name}
                       </SelectItem>

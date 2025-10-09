@@ -13,11 +13,11 @@ import {
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { useAuth } from "@/firebase";
+import { useUser } from "@/firebase/auth/use-user";
 
 export default function Header() {
   const pathname = usePathname();
-  const { user, signOut } = useAuth();
+  const { user, signOut } = useUser();
 
   const navLinks = user
     ? [
@@ -33,16 +33,24 @@ export default function Header() {
   const renderNavLinks = (isMobile = false) =>
     navLinks.map(({ href, label, icon: Icon, onClick }) => (
       <Button
-        key={href}
+        key={label}
         variant={pathname === href ? "secondary" : "ghost"}
-        asChild
+        asChild={!onClick}
         className={cn("w-full justify-start", { "text-lg p-6": isMobile })}
         onClick={onClick}
       >
-        <Link href={href}>
-          <Icon className="mr-2 h-4 w-4" />
-          {label}
-        </Link>
+        {onClick ? (
+            <>
+                <Icon className="mr-2 h-4 w-4" />
+                {label}
+            </>
+        ) : (
+            <Link href={href}>
+                <Icon className="mr-2 h-4 w-4" />
+                {label}
+            </Link>
+        )}
+        
       </Button>
     ));
 

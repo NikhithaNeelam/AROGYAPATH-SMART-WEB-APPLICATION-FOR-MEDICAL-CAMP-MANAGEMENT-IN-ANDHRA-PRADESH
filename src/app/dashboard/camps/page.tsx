@@ -60,6 +60,11 @@ export default function CampsPage() {
                 <TableCell>{new Date(camp.date).toLocaleDateString()}</TableCell>
                 <TableCell>
                   <Badge
+                    variant={
+                      camp.status === "upcoming" ? "default" :
+                      camp.status === "ongoing" ? "secondary" :
+                      "destructive"
+                    }
                     className={cn({
                       "bg-green-500/80 text-green-50": camp.status === "upcoming",
                       "bg-blue-500/80 text-blue-50": camp.status === "ongoing",

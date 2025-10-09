@@ -6,7 +6,7 @@ import {
   FirestorePermissionError,
   type SecurityRuleContext,
 } from '@/firebase/errors';
-import { useAuth } from '@/firebase/auth/use-user';
+import { useUser } from '@/firebase';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,7 +19,7 @@ import {
 
 const RequestDeniedError = ({ error }: { error: FirestorePermissionError }) => {
   const context: SecurityRuleContext = JSON.parse(error.message);
-  const { user } = useAuth();
+  const { user } = useUser();
 
   return (
     <AlertDialog defaultOpen>

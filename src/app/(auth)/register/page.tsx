@@ -20,13 +20,13 @@ import {
 } from "@/components/ui/select";
 import { HeartPulse } from "lucide-react";
 import { FormEvent, useState } from "react";
-import { useAuth } from "@/firebase";
+import { useUser } from "@/firebase/auth/use-user";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function RegisterPage() {
-  const { signUp } = useAuth();
+  const { signUp } = useUser();
   const router = useRouter();
   const { toast } = useToast();
   const [error, setError] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export default function RegisterPage() {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="role">Role</Label>
-            <Select onValueChange={setRole} value={role}>
+            <Select onValueChange={setRole} value={role} name="role">
               <SelectTrigger>
                 <SelectValue placeholder="Select your role" />
               </SelectTrigger>
