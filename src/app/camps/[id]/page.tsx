@@ -23,9 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { notFound } from "next/navigation";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDoc } from "@/firebase";
-import { doc } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
+import { camps } from "@/lib/data";
 import type { Camp } from "@/lib/data";
 
 const ArogyaMap = dynamic(() => import("@/components/map/arogya-map"), {
@@ -56,10 +54,9 @@ const DetailListItem = ({ children }: { children: React.ReactNode }) => (
 export default function CampDetailPage() {
   const params = useParams();
   const campId = params.id as string;
-  const firestore = useFirestore();
-
-  const docRef = firestore && campId ? doc(firestore, 'camps', campId) : null;
-  const { data: camp, loading } = useDoc<Camp>(docRef);
+  
+  const camp = camps.find(c => c.id.toString() === campId);
+  const loading = false;
 
   if (loading) {
     return (
@@ -74,7 +71,7 @@ export default function CampDetailPage() {
     return notFound();
   }
 
-  const services = typeof camp.services === 'string' ? camp.services.split(',').map(s => s.trim()) : [];
+  const services = typeof camp.services === 'string' ? camp.services.split(',').map(s => s.trim()) : camp.services;
 
   const healthConditions = [
     "Diabetes",

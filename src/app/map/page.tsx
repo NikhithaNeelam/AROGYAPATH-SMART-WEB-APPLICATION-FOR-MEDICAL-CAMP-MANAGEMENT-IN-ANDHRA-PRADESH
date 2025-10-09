@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useMemo } from "react";
@@ -13,13 +14,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Eye, MapPin, Building, Calendar, Clock, Users, Bookmark } from "lucide-react";
-import type { Camp } from "@/lib/data";
-import { districts } from "@/lib/data";
+import { Camp, camps as mockCamps, districts } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import Image from "next/image";
-import { useCollection } from "@/firebase";
 
 
 const ArogyaMap = dynamic(() => import("@/components/map/arogya-map"), {
@@ -34,7 +33,8 @@ const statusColors = {
 };
 
 export default function MapPage() {
-  const { data: allCamps, loading } = useCollection<Camp>("camps");
+  const [allCamps, setAllCamps] = useState(mockCamps);
+  const loading = false;
   const [filteredDistrict, setFilteredDistrict] = useState("All Districts");
   const [filteredStatus, setFilteredStatus] = useState<"All Status" | Camp['status']>("All Status");
 

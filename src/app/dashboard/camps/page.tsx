@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Camp } from "@/lib/data";
+import { Camp, camps as mockCamps } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -20,9 +21,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCollection } from "@/firebase";
 
-type CampWithId = Camp & { id: string };
+type CampWithId = Camp & { id: string | number };
 
 const CampCard = ({ camp }: { camp: CampWithId }) => {
   const services = Array.isArray(camp.services)
@@ -134,7 +134,8 @@ const CampSkeleton = () => (
 
 
 export default function CampsPage() {
-  const { data: camps, loading } = useCollection<CampWithId>('camps');
+  const [camps, setCamps] = useState(mockCamps);
+  const loading = false;
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("All Camps");
 
