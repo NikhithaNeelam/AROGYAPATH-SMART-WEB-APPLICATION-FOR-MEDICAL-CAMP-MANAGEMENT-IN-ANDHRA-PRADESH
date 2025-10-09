@@ -1,0 +1,99 @@
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "A user of the application.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The user's email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Hospital/NGO", "Panchayat Member"]
+        }
+      },
+      "required": ["name", "email", "role"]
+    },
+    "camp": {
+      "title": "Camp",
+      "description": "A medical camp.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the camp."
+        },
+        "organization": {
+          "type": "string",
+          "description": "The organization running the camp."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The date of the camp."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["upcoming", "ongoing", "completed"]
+        },
+        "lat": {
+          "type": "number",
+          "description": "The latitude of the camp location."
+        },
+        "lng": {
+          "type": "number",
+          "description": "The longitude of the camp location."
+        },
+        "district": {
+          "type": "string"
+        },
+        "mandal": {
+          "type": "string"
+        },
+        "services": {
+          "type": "string"
+        },
+        "organizerId": {
+          "type": "string",
+          "description": "The ID of the user who organized the camp."
+        }
+      },
+      "required": [
+        "name",
+        "organization",
+        "date",
+        "status",
+        "lat",
+        "lng",
+        "district",
+        "mandal",
+        "services",
+        "organizerId"
+      ]
+    }
+  },
+  "auth": {
+    "providers": ["Email and Password"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/user"
+      },
+      "description": "Stores user profile information."
+    },
+    "/camps/{campId}": {
+      "schema": {
+        "$ref": "#/entities/camp"
+      },
+      "description": "Stores information about medical camps."
+    }
+  }
+}

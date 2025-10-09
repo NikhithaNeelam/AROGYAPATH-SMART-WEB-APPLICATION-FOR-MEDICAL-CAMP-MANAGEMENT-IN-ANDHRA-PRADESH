@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Table,
   TableBody,
@@ -7,10 +9,32 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { camps } from "@/lib/data";
+import type { Camp } from "@/lib/data";
 import { cn } from "@/lib/utils";
+import { useCollection } from "@/firebase";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function CampsPage() {
+  const { data: camps, loading } = useCollection<Camp>("camps");
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-3xl font-bold tracking-tight font-headline">
+          Manage Medical Camps
+        </h1>
+        <div className="border rounded-lg p-4">
+          <Skeleton className="h-8 w-1/4 mb-4" />
+          <div className="space-y-2">
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold tracking-tight font-headline">
@@ -28,7 +52,7 @@ export default function CampsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {camps.map((camp) => (
+            {camps?.map((camp) => (
               <TableRow key={camp.id}>
                 <TableCell className="font-medium">{camp.name}</TableCell>
                 <TableCell>{camp.organization}</TableCell>
@@ -47,6 +71,13 @@ export default function CampsPage() {
                 </TableCell>
               </TableRow>
             ))}
+             {camps?.length === 0 && (
+                <TableRow>
+                    <TableCell colSpan={5} className="h-24 text-center">
+                        No camps found.
+                    </TableCell>
+                </TableRow>
+            )}
           </TableBody>
         </Table>
       </div>

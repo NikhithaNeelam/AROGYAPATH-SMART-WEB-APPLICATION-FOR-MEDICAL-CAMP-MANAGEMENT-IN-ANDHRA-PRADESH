@@ -7,28 +7,37 @@ import {
   HeartPulse,
   LayoutDashboard,
   LogIn,
+  LogOut,
   Menu,
   UserPlus,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-
-const navLinks = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/login", label: "Login", icon: LogIn },
-  { href: "/register", label: "Register", icon: UserPlus },
-];
+import { useAuth } from "@/firebase";
 
 export default function Header() {
   const pathname = usePathname();
+  const { user, signOut } = useAuth();
+
+  const navLinks = user
+    ? [
+        { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+        { href: "#", label: "Logout", icon: LogOut, onClick: () => signOut() },
+      ]
+    : [
+        { href: "/login", label: "Login", icon: LogIn },
+        { href: "/register", label: "Register", icon: UserPlus },
+      ];
+
 
   const renderNavLinks = (isMobile = false) =>
-    navLinks.map(({ href, label, icon: Icon }) => (
+    navLinks.map(({ href, label, icon: Icon, onClick }) => (
       <Button
         key={href}
         variant={pathname === href ? "secondary" : "ghost"}
         asChild
         className={cn("w-full justify-start", { "text-lg p-6": isMobile })}
+        onClick={onClick}
       >
         <Link href={href}>
           <Icon className="mr-2 h-4 w-4" />

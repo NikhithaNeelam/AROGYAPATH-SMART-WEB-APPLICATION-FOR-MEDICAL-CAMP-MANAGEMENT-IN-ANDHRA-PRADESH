@@ -1,6 +1,7 @@
-import { APIProvider } from "@/components/map/map-provider";
+"use client";
+
 import ArogyaMap from "@/components/map/arogya-map";
-import { camps, districts, mandals } from "@/lib/data";
+import { camps as staticCamps, districts, mandals } from "@/lib/data";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -12,72 +13,74 @@ import {
 import { Button } from "@/components/ui/button";
 import { ListFilter, Search } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useCollection } from "@/firebase";
+import type { Camp } from "@/lib/data";
 
 export default function Home() {
+  const { data: camps, loading } = useCollection<Camp>("camps");
+
   return (
-    <APIProvider>
-      <div className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-4 xl:col-span-3">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <ListFilter className="h-5 w-5" />
-                  Filter Camps
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input placeholder="Search by location..." className="pl-10" />
-                </div>
-                <Select>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Filter by District" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {districts.map((district) => (
-                      <SelectItem key={district.id} value={district.name}>
-                        {district.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Filter by Mandal" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {mandals.map((mandal) => (
-                      <SelectItem key={mandal.id} value={mandal.name}>
-                        {mandal.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Filter by Status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="upcoming">Upcoming</SelectItem>
-                    <SelectItem value="ongoing">Ongoing</SelectItem>
-                    <SelectItem value="completed">Completed</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Button className="w-full">
-                  <Search className="mr-2 h-4 w-4" /> Apply Filters
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-          <div className="lg:col-span-8 xl:col-span-9">
-            <div className="h-[400px] w-full rounded-lg border bg-card shadow-sm md:h-[600px] lg:h-full">
-              <ArogyaMap camps={camps} />
-            </div>
+    <div className="container mx-auto px-4 py-8">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-4 xl:col-span-3">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ListFilter className="h-5 w-5" />
+                Filter Camps
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input placeholder="Search by location..." className="pl-10" />
+              </div>
+              <Select>
+                <SelectTrigger>
+                  <SelectValue placeholder="Filter by District" />
+                </SelectTrigger>
+                <SelectContent>
+                  {districts.map((district) => (
+                    <SelectItem key={district.id} value={district.name}>
+                      {district.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select>
+                <SelectTrigger>
+                  <SelectValue placeholder="Filter by Mandal" />
+                </SelectTrigger>
+                <SelectContent>
+                  {mandals.map((mandal) => (
+                    <SelectItem key={mandal.id} value={mandal.name}>
+                      {mandal.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select>
+                <SelectTrigger>
+                  <SelectValue placeholder="Filter by Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="upcoming">Upcoming</SelectItem>
+                  <SelectItem value="ongoing">Ongoing</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button className="w-full">
+                <Search className="mr-2 h-4 w-4" /> Apply Filters
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+        <div className="lg:col-span-8 xl:col-span-9">
+          <div className="h-[400px] w-full rounded-lg border bg-card shadow-sm md:h-[600px] lg:h-full">
+            <ArogyaMap camps={camps || staticCamps} loading={loading} />
           </div>
         </div>
       </div>
-    </APIProvider>
+    </div>
   );
 }

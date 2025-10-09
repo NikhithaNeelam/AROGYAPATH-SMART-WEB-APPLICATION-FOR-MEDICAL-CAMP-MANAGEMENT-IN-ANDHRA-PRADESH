@@ -26,12 +26,85 @@ import {
 } from "@/components/ui/popover";
 import { districts, mandals } from "@/lib/data";
 import { Calendar as CalendarIcon, MapPin } from "lucide-react";
-import React from "react";
+import React, { FormEvent, useState } from "react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
+import { useAuth, useFirestore } from "@/firebase";
+import { addDoc, collection } from "firebase/firestore";
+import { useToast } from "@/hooks/use-toast";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
+import { useRouter } from "next/navigation";
+
 
 export default function SchedulePage() {
   const [date, setDate] = React.useState<Date>();
+  const [district, setDistrict] = useState("");
+  const { user } = useAuth();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const router = useRouter();
+
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!user || !firestore) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "You must be logged in to schedule a camp.",
+      });
+      return;
+    }
+    const formData = new FormData(event.currentTarget);
+    const campData = {
+      name: formData.get("camp-name") as string,
+      district: district,
+      mandal: formData.get("mandal") as string,
+      lat: parseFloat(formData.get("latitude") as string),
+      lng: parseFloat(formData.get("longitude") as string),
+      date: date ? format(date, "yyyy-MM-dd") : "",
+      services: formData.get("services") as string,
+      organization: user.displayName || "Unknown Organization",
+      organizerId: user.uid,
+      status: "upcoming" as const,
+    };
+    
+    if (Object.values(campData).some(val => !val && val !== 0)) {
+        toast({
+            variant: "destructive",
+            title: "Missing Fields",
+            description: "Please fill out all fields to schedule a camp.",
+        });
+        return;
+    }
+
+
+    try {
+      const campsCollection = collection(firestore, "camps");
+      const docRef = await addDoc(campsCollection, campData);
+      toast({
+        title: "Success!",
+        description: `Camp "${campData.name}" has been scheduled.`,
+      });
+      router.push("/dashboard/camps");
+      
+    } catch (e: any) {
+       const permissionError = new FirestorePermissionError({
+          path: 'camps',
+          operation: 'create',
+          requestResourceData: campData,
+        });
+
+      errorEmitter.emit('permission-error', permissionError);
+      toast({
+        variant: "destructive",
+        title: "Uh oh! Something went wrong.",
+        description: "Could not schedule the camp. Check console for errors.",
+      });
+    }
+  };
+
 
   return (
     <div className="space-y-6">
@@ -46,11 +119,12 @@ export default function SchedulePage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form className="grid gap-6">
+          <form onSubmit={handleSubmit} className="grid gap-6">
             <div className="grid gap-2">
               <Label htmlFor="camp-name">Camp Name</Label>
               <Input
                 id="camp-name"
+                name="camp-name"
                 placeholder="e.g., General Health Check-up"
               />
             </div>
@@ -58,7 +132,7 @@ export default function SchedulePage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="grid gap-2">
                 <Label htmlFor="district">District</Label>
-                <Select>
+                <Select name="district" onValueChange={setDistrict}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select District" />
                   </SelectTrigger>
@@ -73,12 +147,12 @@ export default function SchedulePage() {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="mandal">Mandal</Label>
-                <Select>
+                <Select name="mandal">
                   <SelectTrigger>
                     <SelectValue placeholder="Select Mandal" />
                   </SelectTrigger>
                   <SelectContent>
-                    {mandals.map((m) => (
+                    {mandals.filter(m => m.districtId.toString() === district || districts.find(d => d.name === district)?.id === m.districtId).map((m) => (
                       <SelectItem key={m.id} value={m.name}>
                         {m.name}
                       </SelectItem>
@@ -91,9 +165,17 @@ export default function SchedulePage() {
             <div className="grid gap-2">
               <Label>Location Coordinates</Label>
               <div className="flex items-center gap-2">
-                <Input placeholder="Latitude" />
-                <Input placeholder="Longitude" />
-                <Button variant="outline" size="icon">
+                <Input name="latitude" placeholder="Latitude" />
+                <Input name="longitude" placeholder="Longitude" />
+                <Button variant="outline" size="icon" type="button" onClick={() => {
+                  if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition((position) => {
+                      const { latitude, longitude } = position.coords;
+                      (document.querySelector('input[name="latitude"]') as HTMLInputElement).value = latitude.toString();
+                      (document.querySelector('input[name="longitude"]') as HTMLInputElement).value = longitude.toString();
+                    });
+                  }
+                }}>
                   <MapPin className="h-4 w-4" />
                 </Button>
               </div>
@@ -129,6 +211,7 @@ export default function SchedulePage() {
               <Label htmlFor="services">Services Offered</Label>
               <Textarea
                 id="services"
+                name="services"
                 placeholder="List the services that will be provided, separated by commas."
               />
             </div>
