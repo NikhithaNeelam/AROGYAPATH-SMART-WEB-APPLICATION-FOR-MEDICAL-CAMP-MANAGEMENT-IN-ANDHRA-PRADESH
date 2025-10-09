@@ -13,12 +13,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { ListFilter, Search } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query, where, onSnapshot } from "firebase/firestore";
+import { useFirestore, useMemoFirebase, errorEmitter, FirestorePermissionError } from "@/firebase";
+import { collection, query, onSnapshot } from "firebase/firestore";
 import type { Camp } from "@/lib/data";
 import { useState, useMemo, useEffect } from "react";
 import dynamic from 'next/dynamic';
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
 
 const ArogyaMap = dynamic(() => import('@/components/map/arogya-map'), {
   ssr: false,
@@ -32,6 +33,7 @@ export default function Home() {
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
   const firestore = useFirestore();
+  const { toast } = useToast();
 
   const [camps, setCamps] = useState<(Camp & {id: string})[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -51,20 +53,29 @@ export default function Home() {
         const campsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Camp & {id: string}));
         setCamps(campsData);
         setLoading(false);
-    }, (error) => {
-        console.error("Error fetching camps:", error);
+    }, async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: campsQuery.path,
+          operation: 'list',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+
+        toast({
+          variant: "destructive",
+          title: "Error fetching camps",
+          description: "Using fallback data."
+        })
         setCamps(staticCamps.map(c => ({...c, id: c.id.toString()})));
         setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [campsQuery]);
+  }, [campsQuery, toast]);
 
   const filteredCamps = useMemo(() => {
-    if (loading || !camps) {
-        return staticCamps.map(c => ({...c, id: c.id.toString()}));
-    }
-    return camps.filter(camp => {
+    const data = camps || staticCamps.map(c => ({...c, id: c.id.toString()}));
+
+    return data.filter(camp => {
       return (
           (district ? camp.district === district : true) &&
           (mandal ? camp.mandal === mandal : true) &&
@@ -72,7 +83,7 @@ export default function Home() {
           (search ? camp.name.toLowerCase().includes(search.toLowerCase()) || camp.organization.toLowerCase().includes(search.toLowerCase()) : true)
       );
     })
-  }, [camps, district, mandal, status, search, loading]);
+  }, [camps, district, mandal, status, search]);
 
   return (
     <div className="container mx-auto px-4 py-8">

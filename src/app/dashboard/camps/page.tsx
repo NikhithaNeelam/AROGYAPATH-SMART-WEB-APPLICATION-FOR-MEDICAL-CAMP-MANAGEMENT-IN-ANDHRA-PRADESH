@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -11,13 +12,15 @@ import {
 import { Badge } from "@/components/ui/badge";
 import type { Camp } from "@/lib/data";
 import { cn } from "@/lib/utils";
-import { useFirestore, useMemoFirebase } from "@/firebase";
+import { useFirestore, useMemoFirebase, FirestorePermissionError, errorEmitter } from "@/firebase";
 import { collection, onSnapshot, query } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function CampsPage() {
   const firestore = useFirestore();
+  const { toast } = useToast();
   const [camps, setCamps] = useState<(Camp & {id: string})[] | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -36,13 +39,22 @@ export default function CampsPage() {
         const campsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Camp & {id: string}));
         setCamps(campsData);
         setLoading(false);
-    }, (error) => {
-        console.error("Error fetching camps:", error);
+    }, async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: campsQuery.path,
+          operation: 'list',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "You do not have permission to view camps.",
+        });
         setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [campsQuery]);
+  }, [campsQuery, toast]);
 
 
   if (loading) {

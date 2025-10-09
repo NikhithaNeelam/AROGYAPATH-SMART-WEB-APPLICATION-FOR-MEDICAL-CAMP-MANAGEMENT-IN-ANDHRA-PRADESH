@@ -1,10 +1,12 @@
+
 "use client";
 
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import type { Camp } from "@/lib/data";
 import { Button } from "../ui/button";
-import { icon } from "leaflet";
+import { icon, LatLngBounds } from "leaflet";
 import { Skeleton } from "../ui/skeleton";
+import { useEffect, useRef } from "react";
 
 const statusColors = {
   completed: "red",
@@ -42,64 +44,89 @@ const getIcon = (status: Camp["status"]) => {
 
 const MapUpdater = ({ camps }: { camps: Camp[] }) => {
   const map = useMap();
-  if (camps && camps.length > 0) {
-    const latitudes = camps.map(c => c.lat);
-    const longitudes = camps.map(c => c.lng);
-    map.fitBounds([
-      [Math.min(...latitudes), Math.min(...longitudes)],
-      [Math.max(...latitudes), Math.max(...longitudes)],
-    ], { padding: [50, 50] });
-  }
+  useEffect(() => {
+    if (camps && camps.length > 0) {
+      const latitudes = camps.map(c => c.lat);
+      const longitudes = camps.map(c => c.lng);
+      const bounds = new LatLngBounds(
+        [Math.min(...latitudes), Math.min(...longitudes)],
+        [Math.max(...latitudes), Math.max(...longitudes)],
+      );
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, { padding: [50, 50] });
+      }
+    }
+  }, [camps, map]);
   return null;
 }
 
 
 export default function ArogyaMap({ camps, loading }: { camps: Camp[]; loading: boolean }) {
-  if (loading) {
-    return <Skeleton className="w-full h-full" />;
-  }
+  const mapRef = useRef<HTMLDivElement>(null);
+  const [mapInitialized, setMapInitialized] = React.useState(false);
 
-  if (typeof window === "undefined") {
+  useEffect(() => {
+    // This effect handles the issue where the map container might be initialized
+    // multiple times in React's strict mode.
+    if (mapRef.current && !mapInitialized) {
+      // Mark the map as initialized if the container is ready
+      setMapInitialized(true);
+    }
+     // When the component unmounts, we need to clean up the map instance
+    // to prevent the "Map container is already initialized." error.
+    return () => {
+        if ((mapRef.current as any)?._leaflet_id) {
+            (mapRef.current as any)._leaflet_id = null;
+        }
+    };
+  }, [mapRef, mapInitialized]);
+
+
+  if (loading) {
     return <Skeleton className="w-full h-full" />;
   }
   
   return (
-    <MapContainer
-      center={[16.506174, 80.648015]} // Centered on Andhra Pradesh
-      zoom={7}
-      style={{ height: "100%", width: "100%", borderRadius: "inherit" }}
-      scrollWheelZoom={false}
-    >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
-      {camps.map((camp) => (
-        <Marker
-          key={camp.id}
-          position={[camp.lat, camp.lng]}
-          icon={getIcon(camp.status)}
-        >
-          <Popup>
-            <div className="p-1 min-w-48">
-              <h3 className="font-bold text-md mb-1">{camp.name}</h3>
-              <p className="text-sm text-muted-foreground">
-                {camp.organization}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Date: {new Date(camp.date).toLocaleDateString()}
-              </p>
-              <p className="text-sm text-muted-foreground capitalize">
-                Status: {camp.status}
-              </p>
-              <Button size="sm" className="mt-2 w-full" variant="secondary">
-                View Details
-              </Button>
-            </div>
-          </Popup>
-        </Marker>
-      ))}
-       <MapUpdater camps={camps} />
-    </MapContainer>
+    <div ref={mapRef} style={{ height: "100%", width: "100%" }}>
+        {mapInitialized && (
+            <MapContainer
+                center={[16.506174, 80.648015]} // Centered on Andhra Pradesh
+                zoom={7}
+                style={{ height: "100%", width: "100%", borderRadius: "inherit" }}
+                scrollWheelZoom={false}
+                >
+                <TileLayer
+                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                />
+                {camps.map((camp) => (
+                    <Marker
+                    key={camp.id}
+                    position={[camp.lat, camp.lng]}
+                    icon={getIcon(camp.status)}
+                    >
+                    <Popup>
+                        <div className="p-1 min-w-48">
+                        <h3 className="font-bold text-md mb-1">{camp.name}</h3>
+                        <p className="text-sm text-muted-foreground">
+                            {camp.organization}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                            Date: {new Date(camp.date).toLocaleDateString()}
+                        </p>
+                        <p className="text-sm text-muted-foreground capitalize">
+                            Status: {camp.status}
+                        </p>
+                        <Button size="sm" className="mt-2 w-full" variant="secondary">
+                            View Details
+                        </Button>
+                        </div>
+                    </Popup>
+                    </Marker>
+                ))}
+                <MapUpdater camps={camps} />
+            </MapContainer>
+        )}
+    </div>
   );
 }
