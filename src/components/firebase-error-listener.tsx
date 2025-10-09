@@ -18,8 +18,13 @@ import {
 } from '@/components/ui/alert-dialog';
 
 const RequestDeniedError = ({ error }: { error: FirestorePermissionError }) => {
-  const context: SecurityRuleContext = JSON.parse(error.message);
   const { user } = useUser();
+  let context: SecurityRuleContext | null = null;
+  try {
+    context = JSON.parse(error.message) as SecurityRuleContext;
+  } catch (e) {
+    //
+  }
 
   return (
     <AlertDialog defaultOpen>
@@ -30,34 +35,36 @@ const RequestDeniedError = ({ error }: { error: FirestorePermissionError }) => {
             Your request was denied by Firestore Security Rules.
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <div className="text-sm bg-muted p-4 rounded-md overflow-x-auto">
-          <p>
-            <span className="font-semibold">Operation:</span>{' '}
-            <code className="text-red-500">{context.operation}</code>
-          </p>
-          <p>
-            <span className="font-semibold">Path:</span>{' '}
-            <code className="text-red-500">{context.path}</code>
-          </p>
-          <p>
-            <span className="font-semibold">Authenticated:</span>{' '}
-            <code className="text-red-500">{user ? 'true' : 'false'}</code>
-          </p>
-          {user && (
+        {context && (
+            <div className="text-sm bg-muted p-4 rounded-md overflow-x-auto">
             <p>
-              <span className="font-semibold">User ID:</span>{' '}
-              <code className="text-red-500">{user.uid}</code>
+                <span className="font-semibold">Operation:</span>{' '}
+                <code className="text-red-500">{context.operation}</code>
             </p>
-          )}
-          {context.requestResourceData && (
-            <div>
-              <span className="font-semibold">Request Data:</span>
-              <pre className="text-red-500 text-xs">
-                {JSON.stringify(context.requestResourceData, null, 2)}
-              </pre>
+            <p>
+                <span className="font-semibold">Path:</span>{' '}
+                <code className="text-red-500">{context.path}</code>
+            </p>
+            <p>
+                <span className="font-semibold">Authenticated:</span>{' '}
+                <code className="text-red-500">{user ? 'true' : 'false'}</code>
+            </p>
+            {user && (
+                <p>
+                <span className="font-semibold">User ID:</span>{' '}
+                <code className="text-red-500">{user.uid}</code>
+                </p>
+            )}
+            {context.requestResourceData && (
+                <div>
+                <span className="font-semibold">Request Data:</span>
+                <pre className="text-red-500 text-xs">
+                    {JSON.stringify(context.requestResourceData, null, 2)}
+                </pre>
+                </div>
+            )}
             </div>
-          )}
-        </div>
+        )}
         <AlertDialogFooter>
           <AlertDialogAction onClick={() => window.location.reload()}>
             Dismiss

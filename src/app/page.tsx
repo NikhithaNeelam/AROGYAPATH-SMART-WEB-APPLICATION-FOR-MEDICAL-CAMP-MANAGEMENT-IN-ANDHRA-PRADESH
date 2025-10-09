@@ -13,7 +13,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { ListFilter, Search } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useCollection } from "@/firebase";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
 import type { Camp } from "@/lib/data";
 import { useState, useMemo } from "react";
 import dynamic from 'next/dynamic';
@@ -30,10 +31,20 @@ export default function Home() {
   const [mandal, setMandal] = useState("");
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
-  const { data: camps, loading } = useCollection<Camp>("camps");
+  const firestore = useFirestore();
+
+  const campsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, "camps");
+  }, [firestore]);
+  
+  const { data: camps, loading } = useCollection<Camp>(campsQuery);
 
   const filteredCamps = useMemo(() => {
-    return (camps || staticCamps).filter(camp => {
+    if (loading || !camps) {
+        return staticCamps;
+    }
+    return camps.filter(camp => {
       return (
           (district ? camp.district === district : true) &&
           (mandal ? camp.mandal === mandal : true) &&
@@ -41,7 +52,7 @@ export default function Home() {
           (search ? camp.name.toLowerCase().includes(search.toLowerCase()) || camp.organization.toLowerCase().includes(search.toLowerCase()) : true)
       );
     })
-  }, [camps, district, mandal, status, search]);
+  }, [camps, district, mandal, status, search, loading]);
 
   return (
     <div className="container mx-auto px-4 py-8">

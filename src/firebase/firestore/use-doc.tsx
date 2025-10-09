@@ -1,34 +1,26 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import {
-  doc,
   onSnapshot,
-  type Firestore,
   type DocumentData,
   type DocumentReference,
 } from 'firebase/firestore';
-import { useFirestore } from '@/firebase/provider';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
 export function useDoc<T extends DocumentData>(
-  collectionName: string,
-  docId: string
+  docRef: DocumentReference | null,
 ): { data: (T & { id: string }) | null; loading: boolean } {
-  const firestore = useFirestore();
   const [data, setData] = useState<(T & { id: string }) | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const docRef = useMemo(() => {
-    if (!firestore || !docId) return null;
-    return doc(firestore, collectionName, docId);
-  }, [firestore, collectionName, docId]);
-
   useEffect(() => {
-    if (!docRef) {
+    if (docRef === null) {
+      setLoading(false);
       return;
     }
+    setLoading(true);
 
     const unsubscribe = onSnapshot(
       docRef,
@@ -45,7 +37,7 @@ export function useDoc<T extends DocumentData>(
       },
       async (err) => {
         const permissionError = new FirestorePermissionError({
-          path: (docRef as DocumentReference).path,
+          path: docRef.path,
           operation: 'get',
         });
         errorEmitter.emit('permission-error', permissionError);

@@ -4,74 +4,42 @@ import {
   createContext,
   useContext,
   useMemo,
-  useState,
-  useEffect,
 } from 'react';
 import { initializeApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 import { firebaseConfig } from './config';
-import { type User, onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc, type DocumentData } from 'firebase/firestore';
 
 export type FirebaseContextValue = {
   app: FirebaseApp;
   auth: Auth;
   firestore: Firestore;
-  user: User | null;
-  userData: DocumentData | null;
-  loading: boolean;
 };
 
 const FirebaseContext = createContext<FirebaseContextValue | undefined>(
   undefined
 );
 
-type FirebaseProviderProps = {
-  initializeFirebase: () => { app: FirebaseApp; auth: Auth; firestore: Firestore };
-  children: ReactNode;
-};
+let firebaseApp: FirebaseApp;
+let auth: Auth;
+let firestore: Firestore;
 
-export function initializeFirebase() {
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const firestore = getFirestore(app);
-  return { app, auth, firestore };
+function initializeFirebase() {
+    if (!firebaseApp) {
+        firebaseApp = initializeApp(firebaseConfig);
+        auth = getAuth(firebaseApp);
+        firestore = getFirestore(firebaseApp);
+    }
+    return { app: firebaseApp, auth, firestore };
 }
+
 
 export function FirebaseProvider({
   children,
-  initializeFirebase,
-}: FirebaseProviderProps) {
-  const { app, auth, firestore } = useMemo(
-    () => initializeFirebase(),
-    [initializeFirebase]
-  );
-  const [user, setUser] = useState<User | null>(null);
-  const [userData, setUserData] = useState<DocumentData | null>(null);
-  const [loading, setLoading] = useState(true);
+}: { children: ReactNode }) {
+  const { app, auth, firestore } = useMemo(() => initializeFirebase(), []);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setUser(user);
-      if (user) {
-        const userDocRef = doc(firestore, 'users', user.uid);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists()) {
-          setUserData(userDoc.data());
-        } else {
-          setUserData(null);
-        }
-      } else {
-        setUserData(null);
-      }
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, [auth, firestore]);
-
-  const value = { app, auth, firestore, user, userData, loading };
+  const value = { app, auth, firestore };
 
   return (
     <FirebaseContext.Provider value={value}>
@@ -97,11 +65,7 @@ export function useFirestore() {
 }
 
 export function useAuth() {
-  const { auth, user, loading } = useFirebase();
-  return { auth, user, loading };
+  return useFirebase().auth;
 }
 
-export function useUser() {
-    const { user, userData, loading } = useFirebase();
-    return { user, userData, loading };
-}
+export { useUser } from './auth/use-user';

@@ -11,11 +11,17 @@ import {
 import { Badge } from "@/components/ui/badge";
 import type { Camp } from "@/lib/data";
 import { cn } from "@/lib/utils";
-import { useCollection } from "@/firebase";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function CampsPage() {
-  const { data: camps, loading } = useCollection<Camp>("camps");
+  const firestore = useFirestore();
+  const campsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, "camps");
+  }, [firestore]);
+  const { data: camps, loading } = useCollection<Camp>(campsQuery);
 
   if (loading) {
     return (
