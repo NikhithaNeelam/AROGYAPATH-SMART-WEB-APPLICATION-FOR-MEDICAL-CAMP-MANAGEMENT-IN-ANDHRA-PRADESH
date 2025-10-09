@@ -2,7 +2,6 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { camps, Camp } from "@/lib/data";
 import {
   ArrowLeft,
   Building,
@@ -19,12 +18,15 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { notFound } from "next/navigation";
 import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useDoc } from "@/firebase";
+import { doc } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
+import type { Camp } from "@/lib/data";
 
 const ArogyaMap = dynamic(() => import("@/components/map/arogya-map"), {
     ssr: false,
@@ -53,13 +55,26 @@ const DetailListItem = ({ children }: { children: React.ReactNode }) => (
 
 export default function CampDetailPage() {
   const params = useParams();
-  const campId = params.id;
+  const campId = params.id as string;
+  const firestore = useFirestore();
 
-  const camp = camps.find((c) => c.id.toString() === campId);
+  const docRef = firestore && campId ? doc(firestore, 'camps', campId) : null;
+  const { data: camp, loading } = useDoc<Camp>(docRef);
+
+  if (loading) {
+    return (
+        <div className="container mx-auto px-4 py-8">
+            <Skeleton className="h-8 w-48 mb-6" />
+            <Skeleton className="w-full h-[600px]" />
+        </div>
+    );
+  }
 
   if (!camp) {
     return notFound();
   }
+
+  const services = typeof camp.services === 'string' ? camp.services.split(',').map(s => s.trim()) : [];
 
   const healthConditions = [
     "Diabetes",
@@ -154,7 +169,7 @@ export default function CampDetailPage() {
                   <div>
                     <h2 className="text-lg font-semibold mb-3">Services Offered</h2>
                     <ul className="space-y-2 text-muted-foreground">
-                        {camp.services.map((service, index) => (
+                        {services.map((service, index) => (
                            <DetailListItem key={index}>{service}</DetailListItem>
                         ))}
                          <DetailListItem>Free Basic Medicines</DetailListItem>

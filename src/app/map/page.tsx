@@ -13,11 +13,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Eye, MapPin, Building, Calendar, Clock, Users, Bookmark } from "lucide-react";
-import { Camp, camps, districts } from "@/lib/data";
+import type { Camp } from "@/lib/data";
+import { districts } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import Image from "next/image";
+import { useCollection } from "@/firebase";
+
 
 const ArogyaMap = dynamic(() => import("@/components/map/arogya-map"), {
   ssr: false,
@@ -31,12 +34,13 @@ const statusColors = {
 };
 
 export default function MapPage() {
-  const [allCamps] = useState<Camp[]>(camps);
+  const { data: allCamps, loading } = useCollection<Camp>("camps");
   const [filteredDistrict, setFilteredDistrict] = useState("All Districts");
   const [filteredStatus, setFilteredStatus] = useState<"All Status" | Camp['status']>("All Status");
 
   const filteredCamps = useMemo(() => {
-    return allCamps.filter((camp) => {
+    const camps = allCamps || [];
+    return camps.filter((camp) => {
       const districtMatch =
         filteredDistrict === "All Districts" || camp.district === filteredDistrict;
       const statusMatch =
@@ -103,7 +107,7 @@ export default function MapPage() {
                 <p className="text-sm text-muted-foreground">{filteredCamps.length} camps found</p>
             </div>
             <div className="h-[400px] w-full rounded-lg overflow-hidden">
-              <ArogyaMap camps={filteredCamps} loading={false} />
+              <ArogyaMap camps={filteredCamps} loading={loading} />
             </div>
             <div className="mt-4">
                 <h3 className="font-semibold mb-2">Map Legend</h3>
@@ -128,7 +132,8 @@ export default function MapPage() {
         <div>
             <h2 className="text-2xl font-semibold text-gray-800 mb-4 font-headline">Filtered Camps</h2>
             <div className="space-y-6">
-                {filteredCamps.map(camp => (
+                {loading ? Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-64 w-full" />) 
+                : filteredCamps.map(camp => (
                     <Card key={camp.id} className="overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
                         <div className="relative">
                             <Image
@@ -138,9 +143,9 @@ export default function MapPage() {
                                 height={400}
                                 className="w-full h-48 object-cover"
                                 data-ai-hint={
-                                  camp.services.includes("Dental Scaling")
+                                  (camp.services as unknown as string[]).includes("Dental Scaling")
                                     ? "dental checkup"
-                                    : camp.services.includes("Vision Test")
+                                    : (camp.services as unknown as string[]).includes("Vision Test")
                                     ? "eye screening"
                                     : "medical screening"
                                 }
@@ -165,7 +170,7 @@ export default function MapPage() {
                                 <p className="flex items-center gap-2"><Users className="w-4 h-4 text-green-600" /> 245 participants</p>
                             </div>
                             <div className="mt-4 flex flex-wrap gap-2">
-                                {camp.services.map((service) => (
+                                {(typeof camp.services === 'string' ? camp.services.split(',') : camp.services as unknown as string[]).map((service) => (
                                 <Badge key={service} variant="outline" className="text-xs">{service}</Badge>
                                 ))}
                             </div>
@@ -182,7 +187,7 @@ export default function MapPage() {
                         </div>
                     </Card>
                 ))}
-                {filteredCamps.length === 0 && (
+                {!loading && filteredCamps.length === 0 && (
                     <div className="text-center py-12 text-muted-foreground">
                         <p>No camps match the selected filters.</p>
                     </div>

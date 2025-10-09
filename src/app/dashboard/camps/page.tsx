@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState, useEffect } from "react";
-import { Camp, camps as mockCamps } from "@/lib/data";
+import { useMemo, useState } from "react";
+import type { Camp } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useCollection } from "@/firebase";
 
 type CampWithId = Camp & { id: string };
 
@@ -133,16 +134,9 @@ const CampSkeleton = () => (
 
 
 export default function CampsPage() {
-  const [camps, setCamps] = useState<CampWithId[] | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data: camps, loading } = useCollection<CampWithId>('camps');
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("All Camps");
-
-  useEffect(() => {
-    // Using mock data as Firebase is not fully set up
-    setCamps(mockCamps.map((c) => ({ ...c, id: c.id.toString() })));
-    setLoading(false);
-  }, []);
 
   const filteredCamps = useMemo(() => {
     const data = camps || [];
