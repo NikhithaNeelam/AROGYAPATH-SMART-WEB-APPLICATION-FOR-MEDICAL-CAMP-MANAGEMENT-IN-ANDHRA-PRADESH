@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -33,23 +34,30 @@ export default function Header() {
 
   const navLinks = [
     { href: "/", label: "Home", icon: Home },
-    { href: "/map", label: "Camps", icon: Stethoscope },
-    { href: "/map", label: "Map", icon: Map },
+    { href: "/map", label: "Camps Map", icon: Map },
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-40 w-full border-b bg-white">
       <div className="container flex h-16 items-center">
         <Link href="/" className="flex items-center gap-2 mr-auto">
-          <HeartPulse className="h-8 w-8 text-primary" />
-          <span className="text-xl font-bold tracking-tight text-primary font-headline">
+          <HeartPulse className="h-8 w-8 text-green-500" />
+          <span className="text-xl font-bold tracking-tight text-gray-800 font-headline">
             ArogyaPath
           </span>
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-4">
+        <nav className="hidden md:flex items-center gap-2">
+          {navLinks.map((link) => (
+             <Button asChild variant="ghost" key={link.href} className={cn(
+                "font-semibold",
+                pathname === link.href ? "text-green-600" : "text-gray-600"
+             )}>
+                <Link href={link.href}>{link.label}</Link>
+             </Button>
+          ))}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost">
@@ -65,35 +73,13 @@ export default function Header() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon">
-                    <UserCircle className="h-6 w-6" />
-                </Button>
-            </DropdownMenuTrigger>
-             <DropdownMenuContent align="end">
-              <DropdownMenuItem asChild><Link href="/login">Login</Link></DropdownMenuItem>
-              <DropdownMenuItem asChild><Link href="/register">Register</Link></DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Button asChild>
+            <Link href="/login">Login</Link>
+          </Button>
         </nav>
 
-        {/* Mobile Nav */}
-        <div className="md:hidden flex items-center">
-             <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="mr-2">
-                    <Globe className="h-4 w-4 mr-1" />
-                    <ChevronDown className="h-4 w-4" />
-                </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                <DropdownMenuItem>English</DropdownMenuItem>
-                <DropdownMenuItem>Telugu</DropdownMenuItem>
-                <DropdownMenuItem>Hindi</DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-
+        {/* Mobile Nav Trigger */}
+        <div className="md:hidden">
             <Sheet>
                 <SheetTrigger asChild>
                 <Button variant="ghost" size="icon">
@@ -106,7 +92,7 @@ export default function Header() {
                          <SheetClose asChild key={href}>
                             <Link href={href} className={cn(
                                 "flex items-center p-4 text-lg font-semibold rounded-lg",
-                                pathname === href ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"
+                                pathname === href ? "bg-green-50 text-green-600" : "text-muted-foreground hover:bg-gray-100"
                             )}>
                                 <Icon className="mr-4 h-6 w-6" />
                                 {label}
