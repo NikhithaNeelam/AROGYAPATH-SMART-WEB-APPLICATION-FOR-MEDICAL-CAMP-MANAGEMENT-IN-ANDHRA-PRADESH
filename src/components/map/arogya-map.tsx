@@ -1,12 +1,12 @@
 
 "use client";
 
+import React, { useEffect, useRef } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import type { Camp } from "@/lib/data";
 import { Button } from "../ui/button";
 import { icon, LatLngBounds } from "leaflet";
 import { Skeleton } from "../ui/skeleton";
-import { useEffect, useRef } from "react";
 
 const statusColors = {
   completed: "red",
