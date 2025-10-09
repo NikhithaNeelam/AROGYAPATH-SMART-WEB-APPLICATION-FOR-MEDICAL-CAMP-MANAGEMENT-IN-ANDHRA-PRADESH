@@ -17,6 +17,7 @@ import { Eye, MapPin } from "lucide-react";
 import { Camp, camps, districts } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
+import Link from "next/link";
 
 // Dynamically import the map component to prevent SSR issues with Leaflet
 const ArogyaMap = dynamic(() => import("@/components/map/arogya-map"), {
@@ -149,9 +150,11 @@ export default function MapPage() {
                                 >
                                     {camp.status}
                                 </Badge>
-                                <Button variant="outline" size="sm">
-                                    <Eye className="h-4 w-4 mr-2"/>
-                                    View
+                                <Button variant="outline" size="sm" asChild>
+                                    <Link href={`/camps/${camp.id}`}>
+                                        <Eye className="h-4 w-4 mr-2"/>
+                                        View
+                                    </Link>
                                 </Button>
                             </div>
                         </div>
