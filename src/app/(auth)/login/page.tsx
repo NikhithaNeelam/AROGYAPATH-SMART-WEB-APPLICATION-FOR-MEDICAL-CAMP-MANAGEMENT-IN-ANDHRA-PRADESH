@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -23,6 +24,8 @@ export default function LoginPage() {
 
   const handleLogin = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    // Set a flag in localStorage to indicate a logged-in state for the demo
+    localStorage.setItem("isLoggedIn", "true");
     toast({
       title: "Login Successful",
       description: "Redirecting to your dashboard...",

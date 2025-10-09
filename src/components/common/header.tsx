@@ -29,19 +29,25 @@ import {
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { useUser } from "@/firebase";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export default function Header() {
   const pathname = usePathname();
-  const { user, signOut, userData } = useUser();
   const router = useRouter();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    // Since we have a mock login, we can use localStorage to persist state.
+    const loggedIn = localStorage.getItem("isLoggedIn") === "true";
+    setIsLoggedIn(loggedIn);
+  }, [pathname]); // Re-check on route change
 
 
   const handleSignOut = async () => {
-    // For demo purposes, we just redirect.
-    // In a real app, you'd call signOut()
+    localStorage.removeItem("isLoggedIn");
+    setIsLoggedIn(false);
     router.push("/");
   };
 
@@ -52,7 +58,7 @@ export default function Header() {
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, public: false },
   ];
 
-  const displayedNavLinks = user ? navLinks : navLinks.filter(l => l.public);
+  const displayedNavLinks = isLoggedIn ? navLinks : navLinks.filter(l => l.public);
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-white">
@@ -89,22 +95,22 @@ export default function Header() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {user ? (
+          {isLoggedIn ? (
              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                         <Avatar className="h-9 w-9">
-                        <AvatarImage src={user.photoURL ?? ""} alt={userData?.name ?? ""} />
-                        <AvatarFallback>{userData?.name?.[0] ?? user.email?.[0]}</AvatarFallback>
+                        <AvatarImage src="" alt="Demo User" />
+                        <AvatarFallback>DU</AvatarFallback>
                         </Avatar>
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56" align="end" forceMount>
                     <DropdownMenuItem disabled>
                         <div className="flex flex-col space-y-1">
-                            <p className="text-sm font-medium leading-none">{userData?.name}</p>
+                            <p className="text-sm font-medium leading-none">Demo User</p>
                             <p className="text-xs leading-none text-muted-foreground">
-                                {user.email}
+                                demo@user.com
                             </p>
                         </div>
                     </DropdownMenuItem>
@@ -146,7 +152,7 @@ export default function Header() {
                     ))}
                     </div>
                     <div className="absolute bottom-8 left-4 right-4">
-                        {user ? (
+                        {isLoggedIn ? (
                              <Button onClick={handleSignOut} className="w-full">Logout</Button>
                         ): (
                             <>
