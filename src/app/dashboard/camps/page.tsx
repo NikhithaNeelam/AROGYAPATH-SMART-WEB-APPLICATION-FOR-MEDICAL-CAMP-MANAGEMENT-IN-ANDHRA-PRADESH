@@ -15,10 +15,6 @@ import {
   Eye,
   Bookmark,
 } from "lucide-react";
-import { useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query, onSnapshot, getDocs } from "firebase/firestore";
-import { useToast } from "@/hooks/use-toast";
-import { FirestorePermissionError, errorEmitter } from "@/firebase";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import Image from "next/image";
@@ -27,7 +23,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 type CampWithId = Camp & { id: string };
 
-const CampCard = ({ camp }: { camp: CampWithId }) => (
+const CampCard = ({ camp }: { camp: CampWithId }) => {
+  const services = Array.isArray(camp.services)
+    ? camp.services
+    : typeof camp.services === 'string'
+    ? camp.services.split(',').map(s => s.trim())
+    : [];
+
+  const imageHint = services.includes("Dental Scaling")
+    ? "dental checkup"
+    : services.includes("Vision Test")
+    ? "eye screening"
+    : "medical screening";
+    
+  return (
   <Card className="overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
     <div className="relative">
       <Image
@@ -36,13 +45,7 @@ const CampCard = ({ camp }: { camp: CampWithId }) => (
         width={600}
         height={400}
         className="w-full h-48 object-cover"
-        data-ai-hint={
-          camp.services.includes("Dental Scaling")
-            ? "dental checkup"
-            : camp.services.includes("Vision Test")
-            ? "eye screening"
-            : "medical screening"
-        }
+        data-ai-hint={imageHint}
       />
       <Badge
         className={cn(
@@ -50,7 +53,7 @@ const CampCard = ({ camp }: { camp: CampWithId }) => (
           {
             "bg-green-100 text-green-800 border-green-200": camp.status === "upcoming",
             "bg-blue-100 text-blue-800 border-blue-200": camp.status === "ongoing",
-            "bg-red-100 text-red-800 border-red-200": camp.status === "completed",
+            "bg-gray-100 text-gray-800 border-gray-200": camp.status === "completed",
           }
         )}
       >
@@ -84,7 +87,7 @@ const CampCard = ({ camp }: { camp: CampWithId }) => (
         </p>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        {camp.services.map((service) => (
+        {services.map((service) => (
           <Badge key={service} variant="outline" className="text-xs">
             {service}
           </Badge>
@@ -102,7 +105,7 @@ const CampCard = ({ camp }: { camp: CampWithId }) => (
       </div>
     </div>
   </Card>
-);
+)};
 
 const CampSkeleton = () => (
   <Card className="overflow-hidden shadow-md">
@@ -134,48 +137,12 @@ export default function CampsPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("All Camps");
-  const firestore = useFirestore();
-  const { toast } = useToast();
-
-  const campsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, "camps"));
-  }, [firestore]);
 
   useEffect(() => {
-    const fetchCamps = async () => {
-      if (!campsQuery) {
-        // Fallback to mock data if firestore is not available
-        setCamps(mockCamps.map((c) => ({ ...c, id: c.id.toString() })));
-        setLoading(false);
-        return;
-      }
-      setLoading(true);
-      try {
-        const querySnapshot = await getDocs(campsQuery);
-        const campsData = querySnapshot.docs.map(
-            (doc) => ({ id: doc.id, ...doc.data() } as CampWithId)
-        );
-        setCamps(campsData);
-      } catch (error) {
-          const permissionError = new FirestorePermissionError({
-            path: "camps",
-            operation: "list",
-          });
-          errorEmitter.emit("permission-error", permissionError);
-
-          toast({
-            variant: "destructive",
-            title: "Error fetching camps",
-            description: "Using fallback data due to a permissions issue.",
-          });
-          setCamps(mockCamps.map((c) => ({ ...c, id: c.id.toString() })));
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchCamps();
-  }, [campsQuery, toast]);
+    // Using mock data as Firebase is not fully set up
+    setCamps(mockCamps.map((c) => ({ ...c, id: c.id.toString() })));
+    setLoading(false);
+  }, []);
 
   const filteredCamps = useMemo(() => {
     const data = camps || [];
