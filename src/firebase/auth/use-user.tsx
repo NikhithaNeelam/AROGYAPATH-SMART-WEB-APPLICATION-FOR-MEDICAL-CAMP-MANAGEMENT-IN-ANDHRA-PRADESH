@@ -18,17 +18,27 @@ export function useUser() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!auth || !firestore) return;
+    if (!auth || !firestore) {
+      setLoading(false);
+      return;
+    };
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setUser(user);
       if (user) {
-        const userDocRef = doc(firestore, 'users', user.uid);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists()) {
-          setUserData({ id: userDoc.id, ...userDoc.data() });
-        } else {
-          setUserData(null);
+        try {
+            const userDocRef = doc(firestore, 'users', user.uid);
+            const userDoc = await getDoc(userDocRef);
+            if (userDoc.exists()) {
+              setUserData({ id: userDoc.id, ...userDoc.data() });
+            } else {
+              // If the user exists in Auth but not Firestore, maybe they were just created.
+              // We can create their profile document here if needed, or handle as an incomplete profile.
+              setUserData(null); 
+            }
+        } catch(e) {
+            console.error("Failed to fetch user data:", e);
+            setUserData(null);
         }
       } else {
         setUserData(null);
@@ -38,38 +48,49 @@ export function useUser() {
     return () => unsubscribe();
   }, [auth, firestore]);
 
-  const signIn = (email: string, pass: string) =>
-    signInWithEmailAndPassword(auth, email, pass);
+  const signIn = (email: string, pass: string) => {
+    if (!auth) throw new Error("Firebase Auth not initialized");
+    return signInWithEmailAndPassword(auth, email, pass);
+  }
 
   const signUp = async (
     email: string,
     pass: string,
     profileData: { name: string; role: string }
   ) => {
+    if (!auth || !firestore) throw new Error("Firebase not initialized");
     const userCredential = await createUserWithEmailAndPassword(
       auth,
       email,
       pass
     );
     const user = userCredential.user;
+    
+    // Update profile in Firebase Auth
     await updateProfile(user, { displayName: profileData.name });
+
+    // Create user document in Firestore
     const userDocRef = doc(firestore, 'users', user.uid);
-    await setDoc(userDocRef, {
-      name: profileData.name,
-      email: user.email,
-      role: profileData.role,
-    });
-    // Manually set user data after sign up to avoid waiting for onAuthStateChanged
-    setUserData({
-        id: user.uid,
+    const newUserData = {
         name: profileData.name,
         email: user.email,
-        role: profileData.role
+        role: profileData.role,
+    };
+    await setDoc(userDocRef, newUserData);
+
+    // Manually set user data after sign up to provide immediate feedback to the UI
+    setUser(user);
+    setUserData({
+        id: user.uid,
+        ...newUserData
     });
     return userCredential;
   };
 
-  const signOut = () => auth.signOut();
+  const signOut = () => {
+    if (!auth) throw new Error("Firebase Auth not initialized");
+    return auth.signOut();
+  }
 
   return { user, userData, loading, signIn, signUp, signOut };
 }

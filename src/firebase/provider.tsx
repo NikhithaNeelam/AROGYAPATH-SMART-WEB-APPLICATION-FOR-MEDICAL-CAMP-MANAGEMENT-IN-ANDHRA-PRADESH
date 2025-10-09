@@ -5,7 +5,7 @@ import {
   useContext,
   useMemo,
 } from 'react';
-import { initializeApp, type FirebaseApp } from 'firebase/app';
+import { initializeApp, type FirebaseApp, getApps, getApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 import { firebaseConfig } from './config';
@@ -20,26 +20,15 @@ const FirebaseContext = createContext<FirebaseContextValue | undefined>(
   undefined
 );
 
-let firebaseApp: FirebaseApp;
-let auth: Auth;
-let firestore: Firestore;
-
-function initializeFirebase() {
-    if (!firebaseApp) {
-        firebaseApp = initializeApp(firebaseConfig);
-        auth = getAuth(firebaseApp);
-        firestore = getFirestore(firebaseApp);
-    }
-    return { app: firebaseApp, auth, firestore };
-}
-
+// Initialize Firebase outside of the component render cycle.
+const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+const auth = getAuth(app);
+const firestore = getFirestore(app);
 
 export function FirebaseProvider({
   children,
 }: { children: ReactNode }) {
-  const { app, auth, firestore } = useMemo(() => initializeFirebase(), []);
-
-  const value = { app, auth, firestore };
+  const value = useMemo(() => ({ app, auth, firestore }), []);
 
   return (
     <FirebaseContext.Provider value={value}>
