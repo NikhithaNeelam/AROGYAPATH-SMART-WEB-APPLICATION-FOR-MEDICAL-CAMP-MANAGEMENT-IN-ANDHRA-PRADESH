@@ -17,6 +17,7 @@ export function useDoc<T extends DocumentData>(
 
   useEffect(() => {
     if (docRef === null) {
+      setData(null);
       setLoading(false);
       return;
     }
@@ -41,6 +42,7 @@ export function useDoc<T extends DocumentData>(
           operation: 'get',
         });
         errorEmitter.emit('permission-error', permissionError);
+        setData(null);
         setLoading(false);
       }
     );

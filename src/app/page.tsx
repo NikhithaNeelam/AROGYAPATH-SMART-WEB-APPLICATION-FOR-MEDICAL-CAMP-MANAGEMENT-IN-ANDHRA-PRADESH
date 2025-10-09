@@ -13,10 +13,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { ListFilter, Search } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
+import { useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
 import type { Camp } from "@/lib/data";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import dynamic from 'next/dynamic';
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -33,16 +33,36 @@ export default function Home() {
   const [search, setSearch] = useState("");
   const firestore = useFirestore();
 
+  const [camps, setCamps] = useState<(Camp & {id: string})[] | null>(null);
+  const [loading, setLoading] = useState(true);
+
   const campsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return collection(firestore, "camps");
+    return query(collection(firestore, "camps"));
   }, [firestore]);
-  
-  const { data: camps, loading } = useCollection<Camp>(campsQuery);
+
+  useEffect(() => {
+    if (!campsQuery) {
+        setLoading(false);
+        return;
+    }
+
+    const unsubscribe = onSnapshot(campsQuery, (querySnapshot) => {
+        const campsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Camp & {id: string}));
+        setCamps(campsData);
+        setLoading(false);
+    }, (error) => {
+        console.error("Error fetching camps:", error);
+        setCamps(staticCamps.map(c => ({...c, id: c.id.toString()})));
+        setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [campsQuery]);
 
   const filteredCamps = useMemo(() => {
     if (loading || !camps) {
-        return staticCamps;
+        return staticCamps.map(c => ({...c, id: c.id.toString()}));
     }
     return camps.filter(camp => {
       return (

@@ -11,17 +11,39 @@ import {
 import { Badge } from "@/components/ui/badge";
 import type { Camp } from "@/lib/data";
 import { cn } from "@/lib/utils";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection } from "firebase/firestore";
+import { useFirestore, useMemoFirebase } from "@/firebase";
+import { collection, onSnapshot, query } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useEffect, useState } from "react";
 
 export default function CampsPage() {
   const firestore = useFirestore();
+  const [camps, setCamps] = useState<(Camp & {id: string})[] | null>(null);
+  const [loading, setLoading] = useState(true);
+
   const campsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return collection(firestore, "camps");
+    return query(collection(firestore, "camps"));
   }, [firestore]);
-  const { data: camps, loading } = useCollection<Camp>(campsQuery);
+
+  useEffect(() => {
+    if (!campsQuery) {
+        setLoading(false);
+        return;
+    }
+
+    const unsubscribe = onSnapshot(campsQuery, (querySnapshot) => {
+        const campsData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Camp & {id: string}));
+        setCamps(campsData);
+        setLoading(false);
+    }, (error) => {
+        console.error("Error fetching camps:", error);
+        setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [campsQuery]);
+
 
   if (loading) {
     return (
