@@ -84,12 +84,12 @@ export default function CampDetailPage() {
         <div className="bg-white rounded-xl shadow-md overflow-hidden">
           <div className="relative">
             <Image
-              src="https://picsum.photos/seed/1/800/400"
+              src={`https://picsum.photos/seed/${camp.id}/800/400`}
               alt={`Image for ${camp.name}`}
               width={800}
               height={400}
               className="w-full h-48 md:h-64 object-cover"
-              data-ai-hint="medical camp"
+              data-ai-hint="medical camp health screening"
             />
             <Badge
               className={`absolute top-4 right-4 capitalize text-sm h-7 ${
