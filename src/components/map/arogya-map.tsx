@@ -1,29 +1,13 @@
 
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import { TileLayer, Marker, Popup, useMap, FeatureGroup } from 'react-leaflet';
+import React, { useEffect } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import type { Camp } from '@/lib/data';
 import { Button } from '../ui/button';
 import L, { icon, LatLngBounds } from 'leaflet';
 import { Skeleton } from '../ui/skeleton';
-
-// Custom hook to manage the map instance
-function useCustomMap(containerRef: React.RefObject<HTMLDivElement>) {
-  const [map, setMap] = useState<L.Map | null>(null);
-
-  useEffect(() => {
-    if (containerRef.current && !containerRef.current.hasChildNodes()) {
-      const mapInstance = L.map(containerRef.current).setView(
-        [16.506174, 80.648015],
-        7
-      );
-      setMap(mapInstance);
-    }
-  }, [containerRef]);
-
-  return map;
-}
+import Link from 'next/link';
 
 const statusColors = {
   completed: 'red',
@@ -72,33 +56,35 @@ const MapUpdater = ({ camps }: { camps: Camp[] }) => {
       if (bounds.isValid()) {
         map.fitBounds(bounds, { padding: [50, 50] });
       }
+    } else {
+        map.setView([16.506174, 80.648015], 7);
     }
   }, [camps, map]);
   return null;
 };
 
-const MapContent = ({ camps }: { camps: Camp[] }) => {
-  const map = useMap();
-
-  useEffect(() => {
-    const tileLayer = L.tileLayer(
-      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-      {
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      }
-    );
-
-    map.addLayer(tileLayer);
-
-    return () => {
-       map.removeLayer(tileLayer);
-    };
-  }, [map]);
-
+export default function ArogyaMap({
+  camps,
+  loading,
+}: {
+  camps: Camp[];
+  loading: boolean;
+}) {
+  if (loading) {
+    return <Skeleton className="w-full h-full" />;
+  }
 
   return (
-    <>
+    <MapContainer
+      center={[16.506174, 80.648015]}
+      zoom={7}
+      scrollWheelZoom={true}
+      style={{ height: '100%', width: '100%', borderRadius: 'inherit' }}
+    >
+      <TileLayer
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      />
       {camps.map(camp => (
         <Marker
           key={camp.id}
@@ -117,67 +103,14 @@ const MapContent = ({ camps }: { camps: Camp[] }) => {
               <p className="text-sm text-muted-foreground capitalize">
                 Status: {camp.status}
               </p>
-              <Button size="sm" className="mt-2 w-full" variant="secondary">
-                View Details
+              <Button size="sm" asChild className="mt-2 w-full" variant="secondary">
+                <Link href={`/camps/${camp.id}`}>View Details</Link>
               </Button>
             </div>
           </Popup>
         </Marker>
       ))}
-      <MapUpdater camps={camps} />
-    </>
+       <MapUpdater camps={camps} />
+    </MapContainer>
   );
-};
-
-
-export default function ArogyaMap({
-  camps,
-  loading,
-}: {
-  camps: Camp[];
-  loading: boolean;
-}) {
-    const mapContainerRef = useRef<HTMLDivElement>(null);
-    const map = useCustomMap(mapContainerRef);
-
-    if (loading) {
-        return <Skeleton className="w-full h-full" />;
-    }
-
-    if (!map) {
-        return (
-            <div
-                ref={mapContainerRef}
-                style={{ height: '100%', width: '100%', borderRadius: 'inherit' }}
-            >
-                <Skeleton className="w-full h-full" />
-            </div>
-        );
-    }
-    
-    // We need a wrapper for Leaflet context
-    const MapProvider = ({ children }: { children: React.ReactNode }) => {
-        const MapContext = React.createContext<L.Map | null>(null);
-        return (
-            <MapContext.Provider value={map}>{children}</MapContext.Provider>
-        );
-    };
-
-    return (
-        <div ref={mapContainerRef} style={{ height: '100%', width: '100%', borderRadius: 'inherit' }}>
-            <L.MapContext.Provider value={map}>
-                <MapContent camps={camps} />
-            </L.MapContext.Provider>
-        </div>
-    );
-}
-
-// Extend Leaflet's namespace for the context
-declare module 'leaflet' {
-  export const MapContext: React.Context<L.Map | null>;
-}
-
-// Polyfill the context if it doesn't exist
-if (typeof L !== 'undefined' && !L.MapContext) {
-  L.MapContext = React.createContext<L.Map | null>(null);
 }
