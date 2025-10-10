@@ -1,11 +1,11 @@
 
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import type { Camp } from '@/lib/data';
 import { Button } from '../ui/button';
-import L, { icon, LatLngBounds } from 'leaflet';
+import L, { icon, LatLngBounds, LayerGroup } from 'leaflet';
 import { Skeleton } from '../ui/skeleton';
 import Link from 'next/link';
 
@@ -43,9 +43,45 @@ const getIcon = (status: Camp['status']) => {
   }
 };
 
-const MapUpdater = ({ camps }: { camps: Camp[] }) => {
+
+// This component will handle all the dynamic parts of the map (markers, popups, bounds)
+// It can be re-rendered safely without re-initializing the MapContainer.
+const MapContent = ({ camps }: { camps: Camp[] }) => {
   const map = useMap();
+  const markerLayer = useRef<LayerGroup>(new L.LayerGroup());
+
   useEffect(() => {
+    // Add the layer group to the map
+    markerLayer.current.addTo(map);
+
+    // Clean up the layer group on unmount
+    return () => {
+        markerLayer.current.removeFrom(map);
+    };
+  }, [map]);
+
+
+  useEffect(() => {
+    // Clear existing markers
+    markerLayer.current.clearLayers();
+
+    // Add new markers
+    camps.forEach(camp => {
+      const marker = L.marker([camp.lat, camp.lng], { icon: getIcon(camp.status) });
+      const popupContent = `
+        <div class="p-1 min-w-[192px]">
+            <h3 class="font-bold text-md mb-1">${camp.name}</h3>
+            <p class="text-sm text-muted-foreground">${camp.organization}</p>
+            <p class="text-sm text-muted-foreground">Date: ${new Date(camp.date).toLocaleDateString()}</p>
+            <p class="text-sm text-muted-foreground capitalize">Status: ${camp.status}</p>
+            <a href="/camps/${camp.id}" class="mt-2 inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-secondary text-secondary-foreground hover:bg-secondary/80 h-9 px-3 w-full">View Details</a>
+        </div>
+      `;
+      marker.bindPopup(popupContent);
+      marker.addTo(markerLayer.current);
+    });
+
+    // Update map bounds
     if (camps && camps.length > 0) {
       const latitudes = camps.map(c => c.lat);
       const longitudes = camps.map(c => c.lng);
@@ -57,10 +93,11 @@ const MapUpdater = ({ camps }: { camps: Camp[] }) => {
         map.fitBounds(bounds, { padding: [50, 50] });
       }
     } else {
-        map.setView([16.506174, 80.648015], 7);
+      map.setView([16.506174, 80.648015], 7);
     }
   }, [camps, map]);
-  return null;
+
+  return null; // This component does not render any JSX itself.
 };
 
 export default function ArogyaMap({
@@ -89,33 +126,7 @@ export default function ArogyaMap({
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      {camps.map(camp => (
-        <Marker
-          key={camp.id}
-          position={[camp.lat, camp.lng]}
-          icon={getIcon(camp.status)}
-        >
-          <Popup>
-            <div className="p-1 min-w-48">
-              <h3 className="font-bold text-md mb-1">{camp.name}</h3>
-              <p className="text-sm text-muted-foreground">
-                {camp.organization}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Date: {new Date(camp.date).toLocaleDateString()}
-              </p>
-              <p className="text-sm text-muted-foreground capitalize">
-                Status: {camp.status}
-              </p>
-              <Button size="sm" asChild className="mt-2 w-full" variant="secondary">
-                <Link href={`/camps/${camp.id}`}>View Details</Link>
-              </Button>
-            </div>
-          </Popup>
-        </Marker>
-      ))}
-       <MapUpdater camps={camps} />
+      <MapContent camps={camps} />
     </MapContainer>
   );
 }
-
