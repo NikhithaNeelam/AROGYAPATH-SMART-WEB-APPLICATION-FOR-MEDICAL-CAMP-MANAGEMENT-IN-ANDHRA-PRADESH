@@ -20,16 +20,11 @@ import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { notFound } from "next/navigation";
-import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
 import { camps } from "@/lib/data";
 import type { Camp } from "@/lib/data";
 import { Users } from "lucide-react";
-
-const ArogyaMap = dynamic(() => import("@/components/map/arogya-map"), {
-    ssr: false,
-    loading: () => <Skeleton className="h-[200px] w-full rounded-lg" />,
-  });
+import MapWrapper from "@/components/map/map-wrapper";
 
 const InfoItem = ({
   icon: Icon,
@@ -208,7 +203,7 @@ export default function CampDetailPage() {
               </TabsContent>
               <TabsContent value="location">
                  <div className="h-[300px] w-full rounded-lg overflow-hidden">
-                    <ArogyaMap camps={[camp]} loading={false} />
+                    <MapWrapper camps={[camp]} loading={false} />
                  </div>
               </TabsContent>
               <TabsContent value="doctors">
@@ -221,5 +216,3 @@ export default function CampDetailPage() {
     </div>
   );
 }
-
-    

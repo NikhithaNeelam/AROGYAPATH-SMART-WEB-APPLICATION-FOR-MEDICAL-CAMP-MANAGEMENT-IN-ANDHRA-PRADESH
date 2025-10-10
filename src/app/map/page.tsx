@@ -2,7 +2,6 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import dynamic from "next/dynamic";
 import {
   Select,
   SelectContent,
@@ -19,12 +18,8 @@ import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import Image from "next/image";
+import MapWrapper from "@/components/map/map-wrapper";
 
-
-const ArogyaMap = dynamic(() => import("@/components/map/arogya-map"), {
-  ssr: false,
-  loading: () => <Skeleton className="h-[400px] w-full rounded-lg" />,
-});
 
 const statusColors = {
   completed: "red",
@@ -107,7 +102,7 @@ export default function MapPage() {
                 <p className="text-sm text-muted-foreground">{filteredCamps.length} camps found</p>
             </div>
             <div className="h-[400px] w-full rounded-lg overflow-hidden">
-              <ArogyaMap camps={filteredCamps} loading={loading} />
+              <MapWrapper camps={filteredCamps} loading={loading} />
             </div>
             <div className="mt-4">
                 <h3 className="font-semibold mb-2">Map Legend</h3>
@@ -182,7 +177,7 @@ export default function MapPage() {
                     </Card>
                 ))}
                 {!loading && filteredCamps.length === 0 && (
-                    <div className="text-center py-12 text-muted-foreground">
+                    <div className="text-center py-12 text-muted-foreground col-span-full">
                         <p>No camps match the selected filters.</p>
                     </div>
                 )}
@@ -193,6 +188,3 @@ export default function MapPage() {
     </div>
   );
 }
-
-    
-
