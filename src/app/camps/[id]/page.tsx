@@ -96,7 +96,7 @@ export default function CampDetailPage() {
         <div className="bg-white rounded-xl shadow-md overflow-hidden">
           <div className="relative">
             <Image
-              src={`https://picsum.photos/seed/${camp.id}/800/400`}
+              src={camp.imageUrl || `https://picsum.photos/seed/${camp.id}/800/400`}
               alt={`Image for ${camp.name}`}
               width={800}
               height={400}

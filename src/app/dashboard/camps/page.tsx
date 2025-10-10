@@ -41,7 +41,7 @@ const CampCard = ({ camp }: { camp: CampWithId }) => {
   <Card className="overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
     <div className="relative">
       <Image
-        src={`https://picsum.photos/seed/${camp.id}/600/400`}
+        src={camp.imageUrl || `https://picsum.photos/seed/${camp.id}/600/400`}
         alt={`Image for ${camp.name}`}
         width={600}
         height={400}

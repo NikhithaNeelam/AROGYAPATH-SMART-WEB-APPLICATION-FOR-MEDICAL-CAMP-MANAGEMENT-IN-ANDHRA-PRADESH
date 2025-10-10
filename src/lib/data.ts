@@ -10,6 +10,7 @@ export type Camp = {
   mandal: string;
   services: string[];
   feedbackSummary: string;
+  imageUrl?: string;
 };
 
 export const districts = [
@@ -96,6 +97,7 @@ export const camps: Camp[] = [
     mandal: "Gajuwaka",
     services: ["BP Check", "Sugar Test", "General Consultation"],
     feedbackSummary: "Awaited",
+    imageUrl: "https://images.unsplash.com/photo-1588776814546-da62457c42e4?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
   },
   {
     id: 2,
@@ -161,6 +163,7 @@ export const camps: Camp[] = [
     mandal: "Vijayawada (Urban)",
     services: ["ECG", "Blood Pressure", "Cholesterol Test"],
     feedbackSummary: "Ongoing",
+    imageUrl: "https://images.unsplash.com/photo-1588776814546-da62457c42e4?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
   },
   {
     id: 7,
