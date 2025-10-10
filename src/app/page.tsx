@@ -67,7 +67,7 @@ export default function Home() {
               Welcome to ArogyaPath
             </h1>
             <p className="mt-4 text-lg max-w-2xl mx-auto text-green-100">
-              Streamlining rural health camp management across Andhra Pradesh.
+              Streamlining rural medical camp management across Andhra Pradesh.
               Connecting hospitals, NGOs, Panchayats, and citizens for better
               healthcare access.
             </p>
@@ -130,7 +130,7 @@ export default function Home() {
           <div className="container mx-auto px-4">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-2xl font-bold font-headline text-gray-800">
-                Recent Health Camps
+                Recent Medical Camps
               </h2>
               <Button variant="ghost" asChild>
                 <Link

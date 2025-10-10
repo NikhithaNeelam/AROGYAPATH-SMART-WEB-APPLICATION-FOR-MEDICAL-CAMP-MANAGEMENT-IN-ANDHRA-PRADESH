@@ -54,10 +54,10 @@ export default function MapPage() {
       <div className="container mx-auto px-4 py-8">
         <header className="mb-8">
           <h1 className="text-3xl font-bold text-gray-800 font-headline">
-            Health Camps Map
+            Medical Camps Map
           </h1>
           <p className="text-muted-foreground mt-1">
-            Interactive map showing health camps across Andhra Pradesh
+            Interactive map showing medical camps across Andhra Pradesh
           </p>
         </header>
 
@@ -103,7 +103,7 @@ export default function MapPage() {
         <Card className="mb-8">
           <CardContent className="p-4">
             <div className="mb-4">
-                <h2 className="text-xl font-semibold text-gray-800">Andhra Pradesh Health Camps</h2>
+                <h2 className="text-xl font-semibold text-gray-800">Andhra Pradesh Medical Camps</h2>
                 <p className="text-sm text-muted-foreground">{filteredCamps.length} camps found</p>
             </div>
             <div className="h-[400px] w-full rounded-lg overflow-hidden">

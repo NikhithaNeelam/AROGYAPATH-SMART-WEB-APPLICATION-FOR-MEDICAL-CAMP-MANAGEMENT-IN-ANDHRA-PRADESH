@@ -166,10 +166,10 @@ export default function CampsPage() {
     <div className="space-y-6">
       <div className="text-center">
         <h1 className="text-3xl font-bold tracking-tight font-headline">
-          Health Camps
+          Medical Camps
         </h1>
         <p className="text-muted-foreground mt-1">
-          Discover and track health camps across Andhra Pradesh
+          Discover and track medical camps across Andhra Pradesh
         </p>
       </div>
       <div className="relative mx-auto max-w-lg">
