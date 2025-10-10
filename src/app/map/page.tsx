@@ -142,13 +142,7 @@ export default function MapPage() {
                                 width={600}
                                 height={400}
                                 className="w-full h-48 object-cover"
-                                data-ai-hint={
-                                  (camp.services as unknown as string[]).includes("Dental Scaling")
-                                    ? "dental checkup"
-                                    : (camp.services as unknown as string[]).includes("Vision Test")
-                                    ? "eye screening"
-                                    : "medical screening"
-                                }
+                                data-ai-hint="medical checkup"
                             />
                             <Badge
                                 className={cn("absolute top-3 right-3 capitalize text-sm h-7", {
@@ -201,3 +195,4 @@ export default function MapPage() {
 }
 
     
+

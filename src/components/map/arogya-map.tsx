@@ -73,6 +73,10 @@ export default function ArogyaMap({
   if (loading) {
     return <Skeleton className="w-full h-full" />;
   }
+  
+  if (typeof window === 'undefined') {
+    return <Skeleton className="w-full h-full" />;
+  }
 
   return (
     <MapContainer
@@ -114,3 +118,4 @@ export default function ArogyaMap({
     </MapContainer>
   );
 }
+
