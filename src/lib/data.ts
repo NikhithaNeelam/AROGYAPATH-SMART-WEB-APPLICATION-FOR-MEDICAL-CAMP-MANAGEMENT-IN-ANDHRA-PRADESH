@@ -13,6 +13,9 @@ export type Camp = {
   imageUrl?: string;
 };
 
+const defaultImageUrl = "https://images.unsplash.com/photo-1627988450125-5e50c704c742?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
+
+
 export const districts = [
     { id: 1, name: "Srikakulam" },
     { id: 2, name: "Vizianagaram" },
@@ -97,7 +100,7 @@ export const camps: Camp[] = [
     mandal: "Gajuwaka",
     services: ["BP Check", "Sugar Test", "General Consultation"],
     feedbackSummary: "Awaited",
-    imageUrl: "https://images.unsplash.com/photo-1588776814546-da62457c42e4?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    imageUrl: defaultImageUrl,
   },
   {
     id: 2,
@@ -111,6 +114,7 @@ export const camps: Camp[] = [
     mandal: "Tadepalle",
     services: ["Dental Scaling", "Tooth Extraction", "Oral Hygiene Awareness"],
     feedbackSummary: "High attendance, good feedback on doctor's patience.",
+    imageUrl: defaultImageUrl,
   },
   {
     id: 3,
@@ -124,6 +128,7 @@ export const camps: Camp[] = [
     mandal: "Vijayawada (Urban)",
     services: ["Vision Test", "Cataract Screening", "Free Spectacles"],
     feedbackSummary: "Very successful, over 200 spectacles distributed.",
+    imageUrl: defaultImageUrl,
   },
   {
     id: 4,
@@ -137,6 +142,7 @@ export const camps: Camp[] = [
     mandal: "Kakinada (Urban)",
     services: ["Cervical Cancer Screening", "Anemia Test", "Gynecologist Consultation"],
     feedbackSummary: "Awaited",
+    imageUrl: defaultImageUrl,
   },
   {
     id: 5,
@@ -150,6 +156,7 @@ export const camps: Camp[] = [
     mandal: "Tirupati (Urban)",
     services: ["Polio Drops", "MMR Vaccine", "BCG Vaccine"],
     feedbackSummary: "Excellent turnout, vaccination goals met.",
+    imageUrl: defaultImageUrl,
   },
   {
     id: 6,
@@ -163,7 +170,7 @@ export const camps: Camp[] = [
     mandal: "Vijayawada (Urban)",
     services: ["ECG", "Blood Pressure", "Cholesterol Test"],
     feedbackSummary: "Ongoing",
-    imageUrl: "https://images.unsplash.com/photo-1588776814546-da62457c42e4?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    imageUrl: defaultImageUrl,
   },
   {
     id: 7,
@@ -177,6 +184,7 @@ export const camps: Camp[] = [
     mandal: "Visakhapatnam (Urban)",
     services: ["Random Blood Sugar", "HbA1c Test", "Diabetic Dietician Consultation"],
     feedbackSummary: "Awaited",
+    imageUrl: defaultImageUrl,
   },
   {
     id: 8,
@@ -190,6 +198,7 @@ export const camps: Camp[] = [
     mandal: "Anandapuram",
     services: ["Bone Density Test", "Joint Pain Consultation", "Physiotherapy Advice"],
     feedbackSummary: "High number of elderly patients attended. Request for more such camps.",
+    imageUrl: defaultImageUrl,
   },
   {
     id: 9,
@@ -203,6 +212,7 @@ export const camps: Camp[] = [
     mandal: "Guntur West",
     services: ["Stress Management Workshop", "One-on-one Counseling", "Depression Screening"],
     feedbackSummary: "Awaited",
+    imageUrl: defaultImageUrl,
   },
     {
     id: 10,
@@ -216,6 +226,7 @@ export const camps: Camp[] = [
     mandal: "Rajahmundry (Urban)",
     services: ["Hearing Test", "Throat Examination", "Nasal Endoscopy"],
     feedbackSummary: "Good response. Identified several cases of hearing loss in children.",
+    imageUrl: defaultImageUrl,
   },
 ];
 

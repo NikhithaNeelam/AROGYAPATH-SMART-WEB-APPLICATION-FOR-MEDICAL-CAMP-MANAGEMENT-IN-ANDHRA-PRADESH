@@ -14,7 +14,6 @@ import {
   Check,
   Stethoscope,
   Map,
-  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +24,7 @@ import dynamic from "next/dynamic";
 import { Skeleton } from "@/components/ui/skeleton";
 import { camps } from "@/lib/data";
 import type { Camp } from "@/lib/data";
+import { Users } from "lucide-react";
 
 const ArogyaMap = dynamic(() => import("@/components/map/arogya-map"), {
     ssr: false,
@@ -96,7 +96,7 @@ export default function CampDetailPage() {
         <div className="bg-white rounded-xl shadow-md overflow-hidden">
           <div className="relative">
             <Image
-              src={camp.imageUrl || `https://picsum.photos/seed/${camp.id}/800/400`}
+              src={camp.imageUrl!}
               alt={`Image for ${camp.name}`}
               width={800}
               height={400}
