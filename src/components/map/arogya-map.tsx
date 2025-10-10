@@ -2,12 +2,9 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import type { Camp } from '@/lib/data';
-import { Button } from '../ui/button';
 import L, { icon, LatLngBounds, LayerGroup } from 'leaflet';
 import { Skeleton } from '../ui/skeleton';
-import Link from 'next/link';
 
 const statusColors = {
   completed: 'red',
@@ -43,27 +40,38 @@ const getIcon = (status: Camp['status']) => {
   }
 };
 
+export default function ArogyaMap({
+  camps,
+  loading,
+}: {
+  camps: Camp[];
+  loading: boolean;
+}) {
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<L.Map | null>(null);
+  const markerLayerRef = useRef<LayerGroup>(new L.LayerGroup());
 
-// This component will handle all the dynamic parts of the map (markers, popups, bounds)
-// It can be re-rendered safely without re-initializing the MapContainer.
-const MapContent = ({ camps }: { camps: Camp[] }) => {
-  const map = useMap();
-  const markerLayer = useRef<LayerGroup>(new L.LayerGroup());
-
+  // Effect to initialize the map ONCE
   useEffect(() => {
-    // Add the layer group to the map
-    markerLayer.current.addTo(map);
+    if (mapContainerRef.current && !mapInstanceRef.current) {
+      const map = L.map(mapContainerRef.current).setView([16.506174, 80.648015], 7);
+      
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
 
-    // Clean up the layer group on unmount
-    return () => {
-        markerLayer.current.removeFrom(map);
-    };
-  }, [map]);
+      mapInstanceRef.current = map;
+      markerLayerRef.current.addTo(map);
+    }
+  }, []); // Empty dependency array ensures this runs only once
 
-
+  // Effect to update markers and bounds when camps change
   useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+
     // Clear existing markers
-    markerLayer.current.clearLayers();
+    markerLayerRef.current.clearLayers();
 
     // Add new markers
     camps.forEach(camp => {
@@ -78,7 +86,7 @@ const MapContent = ({ camps }: { camps: Camp[] }) => {
         </div>
       `;
       marker.bindPopup(popupContent);
-      marker.addTo(markerLayer.current);
+      marker.addTo(markerLayerRef.current);
     });
 
     // Update map bounds
@@ -95,38 +103,16 @@ const MapContent = ({ camps }: { camps: Camp[] }) => {
     } else {
       map.setView([16.506174, 80.648015], 7);
     }
-  }, [camps, map]);
+  }, [camps]);
 
-  return null; // This component does not render any JSX itself.
-};
-
-export default function ArogyaMap({
-  camps,
-  loading,
-}: {
-  camps: Camp[];
-  loading: boolean;
-}) {
   if (loading) {
-    return <Skeleton className="w-full h-full" />;
-  }
-  
-  if (typeof window === 'undefined') {
     return <Skeleton className="w-full h-full" />;
   }
 
   return (
-    <MapContainer
-      center={[16.506174, 80.648015]}
-      zoom={7}
-      scrollWheelZoom={true}
+    <div 
+      ref={mapContainerRef} 
       style={{ height: '100%', width: '100%', borderRadius: 'inherit' }}
-    >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
-      <MapContent camps={camps} />
-    </MapContainer>
+    />
   );
 }
