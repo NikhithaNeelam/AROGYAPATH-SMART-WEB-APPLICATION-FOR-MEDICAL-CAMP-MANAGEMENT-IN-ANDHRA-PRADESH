@@ -1,7 +1,9 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   HeartPulse,
@@ -18,31 +20,45 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 
-const menuItems = [
+const allMenuItems = [
   {
     href: "/dashboard",
     label: "Dashboard",
     icon: LayoutDashboard,
+    roles: ["Panchayat Member", "Hospital/NGO"],
   },
   {
     href: "/dashboard/camps",
     label: "Camps",
     icon: HeartPulse,
+    roles: ["Panchayat Member", "Hospital/NGO"],
   },
   {
     href: "/dashboard/schedule",
     label: "Schedule Camp",
     icon: CalendarPlus,
+    roles: ["Panchayat Member"], // Only panchayat members can schedule
   },
   {
     href: "/dashboard/feedback",
     label: "Feedback Analysis",
     icon: MessageSquareQuote,
+    roles: ["Hospital/NGO"], // Only hospitals/NGOs analyze feedback
   },
 ];
 
 export default function DashboardNav() {
   const pathname = usePathname();
+  const [userRole, setUserRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    const role = localStorage.getItem("userRole");
+    setUserRole(role);
+  }, [pathname]);
+
+  const menuItems = allMenuItems.filter(item => 
+    !userRole || item.roles.includes(userRole)
+  );
 
   return (
     <>

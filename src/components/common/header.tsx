@@ -26,31 +26,38 @@ import {
   Map,
   LogOut,
   Home,
+  BadgeInfo,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Badge } from "../ui/badge";
 
 export default function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userRole, setUserRole] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
 
   useEffect(() => {
-    // Since we have a mock login, we can use localStorage to persist state.
     const loggedIn = localStorage.getItem("isLoggedIn") === "true";
     setIsLoggedIn(loggedIn);
-  }, [pathname]); // Re-check on route change
-
+    if (loggedIn) {
+      setUserRole(localStorage.getItem("userRole"));
+      setUserEmail(localStorage.getItem("userEmail"));
+    }
+  }, [pathname]);
 
   const handleSignOut = async () => {
     localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("userRole");
+    localStorage.removeItem("userEmail");
     setIsLoggedIn(false);
     router.push("/");
   };
-
 
   const navLinks = [
     { href: "/", label: "Home", icon: Home, public: true },
@@ -80,6 +87,7 @@ export default function Header() {
                 <Link href={link.href}>{link.label}</Link>
              </Button>
           ))}
+          
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost">
@@ -96,33 +104,40 @@ export default function Header() {
           </DropdownMenu>
 
           {isLoggedIn ? (
-             <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                        <Avatar className="h-9 w-9">
-                        <AvatarImage src="" alt="Demo User" />
-                        <AvatarFallback>DU</AvatarFallback>
-                        </Avatar>
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56" align="end" forceMount>
-                    <DropdownMenuItem disabled>
-                        <div className="flex flex-col space-y-1">
-                            <p className="text-sm font-medium leading-none">Demo User</p>
-                            <p className="text-xs leading-none text-muted-foreground">
-                                demo@user.com
-                            </p>
-                        </div>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={handleSignOut}>
-                        <LogOut className="mr-2 h-4 w-4" />
-                        <span>Log out</span>
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
+             <div className="flex items-center gap-3 ml-2 pl-4 border-l">
+               {userRole && (
+                 <Badge variant="secondary" className="bg-green-100 text-green-800 border-green-200">
+                   {userRole}
+                 </Badge>
+               )}
+               <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                          <Avatar className="h-9 w-9">
+                          <AvatarImage src="" alt="Demo User" />
+                          <AvatarFallback>DU</AvatarFallback>
+                          </Avatar>
+                      </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-56" align="end" forceMount>
+                      <DropdownMenuItem disabled>
+                          <div className="flex flex-col space-y-1">
+                              <p className="text-sm font-medium leading-none">Demo User</p>
+                              <p className="text-xs leading-none text-muted-foreground">
+                                  {userEmail || "demo@user.com"}
+                              </p>
+                          </div>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={handleSignOut}>
+                          <LogOut className="mr-2 h-4 w-4" />
+                          <span>Log out</span>
+                      </DropdownMenuItem>
+                  </DropdownMenuContent>
+              </DropdownMenu>
+             </div>
           ) : (
-            <Button asChild>
+            <Button asChild className="bg-green-600 hover:bg-green-700">
                 <Link href="/login">Login</Link>
             </Button>
           )}
@@ -139,6 +154,13 @@ export default function Header() {
                 </SheetTrigger>
                 <SheetContent side="right">
                  <div className="flex flex-col gap-4 py-8">
+                    {userRole && (
+                      <div className="px-4 pb-2">
+                        <Badge className="w-full justify-center py-1 bg-green-100 text-green-800 border-green-200">
+                          {userRole}
+                        </Badge>
+                      </div>
+                    )}
                     {displayedNavLinks.map(({ href, label, icon: Icon }) => (
                          <SheetClose asChild key={href}>
                             <Link href={href} className={cn(
@@ -153,12 +175,12 @@ export default function Header() {
                     </div>
                     <div className="absolute bottom-8 left-4 right-4">
                         {isLoggedIn ? (
-                             <Button onClick={handleSignOut} className="w-full">Logout</Button>
+                             <Button onClick={handleSignOut} className="w-full" variant="destructive">Logout</Button>
                         ): (
                             <>
                                 <SheetClose asChild>
                                     <Link href="/login">
-                                        <Button className="w-full mb-2">Login</Button>
+                                        <Button className="w-full mb-2 bg-green-600 hover:bg-green-700">Login</Button>
                                     </Link>
                                 </SheetClose>
                                 <SheetClose asChild>
