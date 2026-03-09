@@ -5,6 +5,25 @@ ArogyaPath is a specialized web application designed to streamline the managemen
 ## 🚀 Current Status: MVP / Demo Ready
 The project is currently in the **Demonstration Phase**. It features a fully interactive UI, role-based dashboards, and AI-powered analytics.
 
+## 🛠 Tech Stack Details
+
+### **Frontend**
+*   **Next.js 15 (App Router)**: Core framework for high-performance React applications.
+*   **React 18**: UI library for building dynamic user interfaces.
+*   **Tailwind CSS**: Utility-first CSS for responsive and modern styling.
+*   **ShadCN UI**: Accessible, professional UI components.
+*   **Leaflet.js**: Interactive geospatial mapping for camp tracking.
+
+### **Backend & Infrastructure**
+*   **Firebase Authentication**: Secure user management and role-based access control.
+*   **Genkit**: Framework for orchestrating AI workflows.
+*   **Google Gemini**: The AI model powering feedback analysis and insights.
+
+### **Database**
+*   **Cloud Firestore (NoSQL)**: Real-time, scalable document database for storing:
+    *   **User Profiles**: Roles, contact info, and organization details.
+    *   **Medical Camps**: Locations, schedules, services, and AI-processed feedback.
+
 ## ✨ Key Features
 
 ### 📍 Interactive Medical Map
@@ -28,9 +47,3 @@ The project is currently in the **Demonstration Phase**. It features a fully int
 ## 🔑 Demo Access
 For the purpose of the demo, you can use **any email and password** to log in. 
 * Use the **Quick Login** buttons on the login page to easily switch between **Panchayat** and **Hospital** views.
-
-## 🛠 Tech Stack
-* **Frontend**: Next.js 15 (App Router), React, Tailwind CSS, ShadCN UI.
-* **Backend**: Firebase Firestore (Database), Firebase Auth (Identity).
-* **AI**: Genkit with Google Gemini.
-* **Maps**: Leaflet.js.
