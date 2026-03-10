@@ -15,14 +15,15 @@ The project is currently in the **Demonstration Phase**. It features a fully int
 *   **Leaflet.js**: Interactive geospatial mapping for camp tracking.
 
 ### **Backend & Infrastructure**
-*   **Firebase Authentication**: Secure user management and role-based access control.
-*   **Genkit**: Framework for orchestrating AI workflows.
-*   **Google Gemini**: The AI model powering feedback analysis and insights.
+*   **Firebase Authentication**: Secure user management and role-based access control (Panchayat vs. Hospital Admin).
+*   **Genkit**: Framework for orchestrating AI workflows on the server.
+*   **Google Gemini (2.5 Flash)**: The generative AI model powering feedback analysis and insights.
+*   **Next.js Server Actions**: Secure execution of server-side logic and AI flows.
+*   **Firebase App Hosting**: Next-generation hosting for server-side rendered apps.
 
 ### **Database**
-*   **Cloud Firestore (NoSQL)**: Real-time, scalable document database for storing:
-    *   **User Profiles**: Roles, contact info, and organization details.
-    *   **Medical Camps**: Locations, schedules, services, and AI-processed feedback.
+*   **Cloud Firestore (NoSQL)**: Real-time, scalable document database storing user profiles and medical camp metadata.
+*   **Firestore Security Rules**: Server-side security layer ensuring data integrity and authorized access.
 
 ## ✨ Key Features
 
