@@ -29,11 +29,11 @@ The project is currently in the **Demonstration Phase**. It features a fully int
 *   **Next.js Server Actions**: Secure execution of server-side logic and AI flows.
 *   **Firebase App Hosting**: Next-generation hosting for server-side rendered (SSR) apps.
 
-### **Database Management**
-*   **Cloud Firestore (NoSQL)**: Real-time, scalable document database.
-*   **Document-Oriented**: Stores user profiles and medical camp metadata in flexible documents.
-*   **Security Rules**: Enforces role-based data protection directly at the database level.
-*   **Real-time Sync**: Ensures all users see the latest camp statuses and map updates instantly.
+### **Database & Data Management**
+*   **Cloud Firestore (NoSQL)**: Real-time, scalable document database for storing user profiles and camp metadata.
+*   **Security Rules**: Enforces role-based data protection directly at the database level (RBAC).
+*   **AI Transformation**: Uses Genkit to manage the conversion of raw feedback into structured insights.
+*   **Geospatial Processing**: Manages coordinates for real-time map rendering and district-level filtering.
 
 ## ✨ Key Features
 
