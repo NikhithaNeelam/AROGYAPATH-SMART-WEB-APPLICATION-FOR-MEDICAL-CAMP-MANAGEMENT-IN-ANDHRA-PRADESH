@@ -7,23 +7,22 @@ The project is currently in the **Demonstration Phase**. It features a fully int
 
 ## 🛠 Tech Stack Details
 
-### **Frontend**
+### **Frontend (The User Interface)**
 *   **Next.js 15 (App Router)**: Core framework for high-performance React applications.
-*   **React 18**: UI library for building dynamic user interfaces.
-*   **Tailwind CSS**: Utility-first CSS for responsive and modern styling.
-*   **ShadCN UI**: Accessible, professional UI components.
-*   **Leaflet.js**: Interactive geospatial mapping for camp tracking.
+*   **React 18**: UI library for building dynamic and interactive user interfaces.
+*   **Tailwind CSS**: Utility-first CSS framework for a responsive and consistent "Health Green" design.
+*   **ShadCN UI**: Accessible, professional UI components built on Radix UI.
+*   **Leaflet.js & React-Leaflet**: Interactive geospatial mapping for tracking medical camps with real-time updates.
+*   **Lucide React**: Clean, consistent iconography for intuitive navigation.
+*   **Firebase Client SDK**: Provides direct, secure access to Auth and Firestore services.
 
-### **Backend & Infrastructure**
-*   **Firebase Authentication**: Secure user management and role-based access control (Panchayat vs. Hospital Admin).
+### **Backend & Infrastructure (The Engine)**
+*   **Firebase Authentication**: Secure user management and role-based access control (Panchayat vs. Hospital/NGO).
+*   **Cloud Firestore (NoSQL)**: Real-time, scalable document database storing user profiles and medical camp metadata.
 *   **Genkit**: Framework for orchestrating AI workflows on the server.
 *   **Google Gemini (2.5 Flash)**: The generative AI model powering feedback analysis and insights.
 *   **Next.js Server Actions**: Secure execution of server-side logic and AI flows.
-*   **Firebase App Hosting**: Next-generation hosting for server-side rendered apps.
-
-### **Database**
-*   **Cloud Firestore (NoSQL)**: Real-time, scalable document database storing user profiles and medical camp metadata.
-*   **Firestore Security Rules**: Server-side security layer ensuring data integrity and authorized access.
+*   **Firebase App Hosting**: Next-generation hosting for server-side rendered (SSR) apps.
 
 ## ✨ Key Features
 
