@@ -23,7 +23,7 @@ The project is currently in the **Demonstration Phase**. It features a fully int
 *   **Firebase Client SDK**: Direct, secure access to Auth and Firestore services.
 
 ### **Backend & Infrastructure (The Engine)**
-*   **Firebase Authentication**: Secure user management and role-based access control.
+*   **Firebase Authentication**: Secure user management and role-based access control (RBAC).
 *   **Genkit**: Framework for orchestrating AI workflows on the server.
 *   **Google Gemini (2.5 Flash)**: The generative AI model powering feedback analysis.
 *   **Next.js Server Actions**: Secure execution of server-side logic and AI flows.
@@ -32,8 +32,9 @@ The project is currently in the **Demonstration Phase**. It features a fully int
 ### **Database & Data Management**
 *   **Cloud Firestore (NoSQL)**: Real-time, scalable document database for storing user profiles and camp metadata.
 *   **Security Rules**: Enforces role-based data protection directly at the database level (RBAC).
-*   **AI Transformation**: Uses Genkit to manage the conversion of raw feedback into structured insights.
-*   **Geospatial Processing**: Manages coordinates for real-time map rendering and district-level filtering.
+*   **Genkit Transformation**: Uses AI to manage the conversion of raw feedback into structured insights.
+*   **Zod Validation**: Manages data integrity by enforcing strict schemas for all server-side inputs.
+*   **Geospatial Processing**: Manages coordinates for real-time map rendering and district-level filtering via Leaflet.
 
 ## ✨ Key Features
 
