@@ -18,11 +18,16 @@ The project is currently in the **Demonstration Phase**. It features a fully int
 
 ### **Backend & Infrastructure (The Engine)**
 *   **Firebase Authentication**: Secure user management and role-based access control (Panchayat vs. Hospital/NGO).
-*   **Cloud Firestore (NoSQL)**: Real-time, scalable document database storing user profiles and medical camp metadata.
 *   **Genkit**: Framework for orchestrating AI workflows on the server.
 *   **Google Gemini (2.5 Flash)**: The generative AI model powering feedback analysis and insights.
 *   **Next.js Server Actions**: Secure execution of server-side logic and AI flows.
 *   **Firebase App Hosting**: Next-generation hosting for server-side rendered (SSR) apps.
+
+### **Database Management**
+*   **Cloud Firestore (NoSQL)**: Real-time, scalable document database.
+*   **Document-Oriented**: Stores user profiles and medical camp metadata in flexible JSON-like documents.
+*   **Security Rules**: Enforces role-based data protection directly at the database level.
+*   **Real-time Sync**: Ensures all users see the latest camp statuses and map updates instantly.
 
 ## ✨ Key Features
 
