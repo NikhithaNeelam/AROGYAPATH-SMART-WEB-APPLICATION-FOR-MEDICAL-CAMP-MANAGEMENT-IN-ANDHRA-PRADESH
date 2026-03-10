@@ -5,6 +5,12 @@ ArogyaPath is a specialized web application designed to streamline the managemen
 ## 🚀 Current Status: MVP / Demo Ready
 The project is currently in the **Demonstration Phase**. It features a fully interactive UI, role-based dashboards, and AI-powered analytics.
 
+## 📊 Project Statistics (Initial Data)
+*   **10 Pre-populated Medical Camps**: Covering 2024–2026.
+*   **26 Districts of Andhra Pradesh**: Complete geospatial coverage.
+*   **10+ Unique Medical Services**: From Dental Scaling to Cardiac ECGs.
+*   **2 Distinct User Roles**: Role-based access for Panchayats and Hospitals.
+
 ## 🛠 Tech Stack Details
 
 ### **Frontend (The User Interface)**
@@ -12,20 +18,20 @@ The project is currently in the **Demonstration Phase**. It features a fully int
 *   **React 18**: UI library for building dynamic and interactive user interfaces.
 *   **Tailwind CSS**: Utility-first CSS framework for a responsive and consistent "Health Green" design.
 *   **ShadCN UI**: Accessible, professional UI components built on Radix UI.
-*   **Leaflet.js & React-Leaflet**: Interactive geospatial mapping for tracking medical camps with real-time updates.
+*   **Leaflet.js & React-Leaflet**: Interactive geospatial mapping for tracking medical camps.
 *   **Lucide React**: Clean, consistent iconography for intuitive navigation.
-*   **Firebase Client SDK**: Provides direct, secure access to Auth and Firestore services.
+*   **Firebase Client SDK**: Direct, secure access to Auth and Firestore services.
 
 ### **Backend & Infrastructure (The Engine)**
-*   **Firebase Authentication**: Secure user management and role-based access control (Panchayat vs. Hospital/NGO).
+*   **Firebase Authentication**: Secure user management and role-based access control.
 *   **Genkit**: Framework for orchestrating AI workflows on the server.
-*   **Google Gemini (2.5 Flash)**: The generative AI model powering feedback analysis and insights.
+*   **Google Gemini (2.5 Flash)**: The generative AI model powering feedback analysis.
 *   **Next.js Server Actions**: Secure execution of server-side logic and AI flows.
 *   **Firebase App Hosting**: Next-generation hosting for server-side rendered (SSR) apps.
 
 ### **Database Management**
 *   **Cloud Firestore (NoSQL)**: Real-time, scalable document database.
-*   **Document-Oriented**: Stores user profiles and medical camp metadata in flexible JSON-like documents.
+*   **Document-Oriented**: Stores user profiles and medical camp metadata in flexible documents.
 *   **Security Rules**: Enforces role-based data protection directly at the database level.
 *   **Real-time Sync**: Ensures all users see the latest camp statuses and map updates instantly.
 
@@ -38,12 +44,12 @@ The project is currently in the **Demonstration Phase**. It features a fully int
 
 ### 📋 Camp Directory & Management
 * **Searchable Database**: Filter camps by district, mandal, or status.
-* **Detailed Profiles**: Each camp features a full breakdown of services, organization details, and requirements.
-* **Scheduling System**: (Panchayat Role) Propose new camps with specific coordinates and service lists.
+* **Detailed Profiles**: Each camp features a full breakdown of services and organization details.
+* **Scheduling System**: (Panchayat Role) Propose new camps with specific coordinates.
 
 ### 🤖 AI Feedback Analysis
 * **Genkit Integration**: Uses Google's Gemini model to analyze raw feedback text.
-* **Trend Identification**: Automatically extracts positive/negative trends and areas for improvement from camp reports.
+* **Trend Identification**: Automatically extracts positive/negative trends and areas for improvement.
 
 ### 👥 Role-Based Dashboards
 * **Panchayat Members**: Focus on scheduling and local camp tracking.
